@@ -24,7 +24,7 @@ import com.sakugapp.data.*
     val visible by remember(grid){derivedStateOf{grid.layoutInfo.visibleItemsInfo.mapNotNull{it.key as? Long}.toSet()}}
     LaunchedEffect(visible){if(preview !in visible)preview=null}
     Column(Modifier.fillMaxSize().testTag("website-favorites")){
-        Text(text(R.string.ui_website_favorites),style=MaterialTheme.typography.titleLarge,modifier=Modifier.padding(12.dp))
+        PageTitle(text(R.string.ui_website_favorites), Modifier.padding(12.dp))
         if(account==null){Column(Modifier.padding(12.dp)){Text(text(R.string.ui_favorites_login));OutlinedButton(onClick=login){Text(text(R.string.ui_account_login))}}}
         else{
             FlowRow(Modifier.padding(horizontal=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){for(rank in 0..3)SearchToolTile(R.drawable.ic_star,if(rank==0)text(R.string.ui_all_votes)else"★".repeat(rank),{model.grade(rank)},Modifier.testTag("favorites-$rank"),selected=grade==rank)}

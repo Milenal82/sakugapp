@@ -2,7 +2,6 @@
 package com.sakugapp.ui
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -22,7 +21,7 @@ import java.util.Locale
 @Composable internal fun FrameControlBar(frame:ConfirmedFrame?,position:Long,pending:Int,enabled:Boolean,step:(Int)->Unit,active:Boolean=frame!=null,actions:@Composable ()->Unit){
     var chosen by remember{mutableIntStateOf(0)}
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified){
-        Surface(shape=RoundedCornerShape(12.dp),color=MaterialTheme.colorScheme.surfaceContainerLow,modifier=Modifier.fillMaxWidth().testTag("frame-toolbar")){
+        Surface(shape=MaterialTheme.shapes.medium,color=MaterialTheme.colorScheme.surfaceContainerLow,modifier=Modifier.fillMaxWidth().testTag("frame-toolbar")){
             BoxWithConstraints{
                 val wide=maxWidth>=440.dp
                 val infoWidth=(maxWidth*.16f).coerceIn(36.dp,140.dp)
@@ -30,7 +29,7 @@ import java.util.Locale
                 val font=minOf(MaterialTheme.typography.labelSmall.fontSize.value,cell.value/1.85f/LocalDensity.current.fontScale).sp
                 @Composable fun button(delta:Int){
                     val current=active && chosen==delta
-                    TextButton(enabled=enabled,onClick={chosen=delta;step(delta)},shape=RoundedCornerShape(10.dp),
+                    TextButton(enabled=enabled,onClick={chosen=delta;step(delta)},shape=MaterialTheme.shapes.small,
                         colors=ButtonDefaults.textButtonColors(containerColor=if(current)MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor=if(current)MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface),
                         contentPadding=PaddingValues(0.dp),modifier=Modifier.width(cell).height(48.dp).testTag("step-$delta").semantics{selected=current}){

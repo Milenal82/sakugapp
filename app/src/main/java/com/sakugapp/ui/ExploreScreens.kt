@@ -17,7 +17,7 @@ import kotlinx.coroutines.*
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun ExploreScreen(search:(String)->Unit,route:(String)->Unit){
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-        Text(text(R.string.ui_explore),style=MaterialTheme.typography.titleLarge)
+        PageTitle(text(R.string.ui_explore))
         Text(text(R.string.ui_popular_posts),style=MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){
             listOf("day" to R.string.ui_pop_day,"week" to R.string.ui_pop_week,"month" to R.string.ui_pop_month,"year" to R.string.ui_pop_year).forEach{(period,label)->SearchToolTile(R.drawable.ic_star,text(label),{search(DateRangeFilter.popular(period))},Modifier.testTag("topic-$period"))}
@@ -37,8 +37,8 @@ import kotlinx.coroutines.*
     var busy by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)};var end by remember{mutableStateOf(false)};var reload by remember{mutableIntStateOf(0)}
     LaunchedEffect(type,order,page,reload){busy=true;error=null;try{val pages=if(tags.isEmpty())(1..page).toList()else listOf(page);var next=emptyList<DirectoryTag>();val restored=mutableListOf<DirectoryTag>();for(p in pages){next=repository.page(type,order,p,reload>0 && p==1);restored+=next};tags=(if(page==1 || pages.size>1)restored else tags+restored).distinctBy{it.name};end=next.isEmpty()}catch(e:CancellationException){throw e}catch(e:Exception){error=e.message}finally{busy=false}}
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-        Text(text(R.string.ui_discover_tags),style=MaterialTheme.typography.titleLarge);Text(text(R.string.ui_topic_note),style=MaterialTheme.typography.bodySmall)
-        tags.forEach{tag->Surface(onClick={search(tag.name)},shape=MaterialTheme.shapes.medium,color=MaterialTheme.colorScheme.surfaceContainerHigh){Row(Modifier.fillMaxWidth().padding(12.dp)){Text(tag.name,Modifier.weight(1f),color=if(type==TagCategory.ARTIST)artistColor(MaterialTheme.colorScheme.background==appColors(true,LocalAccent.current).background)else copyrightColor(MaterialTheme.colorScheme.background==appColors(true,LocalAccent.current).background));Text(tag.count.toString())}}}
+        PageTitle(text(R.string.ui_discover_tags));Text(text(R.string.ui_topic_note),style=MaterialTheme.typography.bodySmall)
+        tags.forEach{tag->Surface(onClick={search(tag.name)},shape=MaterialTheme.shapes.medium,color=MaterialTheme.colorScheme.surfaceContainerHigh){Row(Modifier.fillMaxWidth().padding(12.dp)){Text(tag.name,Modifier.weight(1f),color=if(type==TagCategory.ARTIST)artistColor(LocalAppTheme.current.isLight)else copyrightColor(LocalAppTheme.current.isLight));Text(tag.count.toString())}}}
         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
         error?.let{Text(extensionError(it),color=MaterialTheme.colorScheme.error);TextButton(onClick={reload++}){Text(text(R.string.ui_retry))}}
         if(!busy && tags.isEmpty() && error==null)Text(text(R.string.ui_no_matching_verified_tags))

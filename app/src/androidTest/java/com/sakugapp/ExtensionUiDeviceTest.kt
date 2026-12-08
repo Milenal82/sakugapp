@@ -51,15 +51,15 @@ class ExtensionUiDeviceTest {
  @Test fun compactProfileDefaultsFavoritesAndAmberScaleLayouts()=runBlocking{
   val(_,app)=scene();app.localProfileStore.nickname("Profile Test")
   for(light in listOf(false,true))for(scale in listOf(.75f,1f,1.25f)){
-   app.preferences.theme(if(light)"light"else"dark");app.preferences.accent("amber");app.preferences.number("fontScale",scale)
-   ui.waitUntil(10000){app.settings.value.accent=="amber" && app.settings.value.fontScale==scale}
+   app.preferences.theme(if (light) AppTheme.MIST else AppTheme.FRAME);app.preferences.number("fontScale",scale)
+   ui.waitUntil(10000){app.settings.value.theme == (if (light) AppTheme.MIST else AppTheme.FRAME) && app.settings.value.fontScale==scale}
    ui.onNodeWithTag("nav-profile").performClick();ui.onNodeWithTag("reset-avatar").assertIsDisplayed();ui.onNodeWithTag("reset-nickname").assertIsDisplayed()
    UiEvidence.capture("extension-profile-$light-${(scale*100).toInt()}.png")
   }
   ui.onNodeWithTag("reset-avatar").performClick();assertEquals("Profile Test",app.localProfile.value.nickname)
   ui.onNodeWithTag("reset-nickname").performClick();ui.waitUntil(10000){app.localProfile.value.nickname==null}
   ui.onNodeWithTag("profile-favorites").performScrollTo().performClick();ui.onNodeWithText(ui.activity.getString(R.string.ui_favorites_login)).assertIsDisplayed()
-  app.preferences.number("fontScale",1f);app.preferences.theme("system");app.preferences.accent("default")
+  app.preferences.number("fontScale",1f);app.preferences.theme(AppTheme.MIST)
  }
  @Test fun quizPoolRejectsArtistAndPersistsVerifiedCopyright()=runBlocking<Unit>{
   val(_,app)=scene();app.preferences.quiz(QuizSettings(custom=true));ui.waitUntil(10000){app.quizSettings.value.custom}

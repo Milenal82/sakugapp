@@ -100,19 +100,20 @@ class MaintenanceUiDeviceTest {
         }
         ui.waitUntil(10000) { app.viewedPosts.value.size == 2 && query in app.history.value && app.settings.value.columns == 6 && app.settings.value.speed == 1.25f }
         try {
-            for (theme in listOf("dark", "light")) {
+            for (theme in listOf(AppTheme.FRAME, AppTheme.MIST)) {
+                val background = if (theme.isLight) "light" else "dark"
                 runBlocking { app.preferences.theme(theme) }
-                ui.waitUntil(10000) { app.settings.value.themeMode == theme }
+                ui.waitUntil(10000) { app.settings.value.theme == theme }
                 val expected = app.settings.value
                 menu(R.string.ui_posts)
                 ui.onNodeWithTag("search-entry").performClick()
                 hideIme()
-                UiEvidence.capture("maintenance-search-$theme.png")
+                UiEvidence.capture("maintenance-search-$background.png")
                 readableTool("open-combined-search", R.string.ui_search_tools)
                 ui.onNodeWithTag("search-history-toggle").performScrollTo().performClick().assertIsSelected()
                 readableTool("search-history-toggle", R.string.ui_search_history)
                 ui.onNodeWithTag("search-history").assertExists()
-                UiEvidence.capture("maintenance-search-$theme.png")
+                UiEvidence.capture("maintenance-search-$background.png")
                 ui.onNodeWithTag("open-combined-search").performScrollTo().performClick()
                 ui.onNodeWithTag("edit-query-tool").assertIsSelected()
                 ui.onNodeWithTag("search-reference-tool").performScrollTo().performClick().assertIsSelected()
@@ -127,20 +128,20 @@ class MaintenanceUiDeviceTest {
                 ui.onNodeWithText(ui.activity.getString(R.string.ui_today), substring = false).assertIsDisplayed()
                 ui.onNodeWithText(ui.activity.getString(R.string.ui_yesterday), substring = false).performScrollTo().assertIsDisplayed()
                 ui.onNodeWithTag("browsing-history-list").performScrollToIndex(0)
-                UiEvidence.capture("maintenance-history-$theme.png")
+                UiEvidence.capture("maintenance-history-$background.png")
                 ui.onNodeWithTag("record-browsing-history").assertDoesNotExist()
                 assertTrue(app.recordHistory.value);assertEquals(2,app.viewedPosts.value.size)
 
                 menu(R.string.ui_settings)
                 ui.onNodeWithText(ui.activity.getString(R.string.ui_appearance_display), substring = false).assertIsDisplayed()
-                UiEvidence.capture("maintenance-settings-$theme.png")
+                UiEvidence.capture("maintenance-settings-$background.png")
                 ui.onNodeWithTag("setting-columns-6").performScrollTo().assertIsSelected()
                 ui.onNodeWithTag("import-favorites").performScrollTo().assertIsDisplayed()
                 ui.onNodeWithTag("export-favorites").performScrollTo().assertIsDisplayed()
-                UiEvidence.capture("maintenance-settings-backup-$theme.png")
+                UiEvidence.capture("maintenance-settings-backup-$background.png")
                 assertEquals("Visiting grouped settings preserves every preference", expected, app.settings.value)
                 ui.activityRule.scenario.recreate()
-                ui.waitUntil(10000) { app.settings.value.themeMode == theme }
+                ui.waitUntil(10000) { app.settings.value.theme == theme }
                 assertEquals("Existing keys survive activity recreation", expected, app.settings.value)
             }
         } finally {
@@ -148,9 +149,7 @@ class MaintenanceUiDeviceTest {
                 app.personal.clearHistory(); app.personal.recording(recordedBefore)
                 if (query !in historyBefore) app.preferences.deleteHistory(query)
                 app.preferences.columns(before.columns); app.preferences.number("speed", before.speed)
-                app.preferences.theme(before.themeMode)
-                app.preferences.flag("lightTheme", before.lightTheme)
-                app.preferences.theme(before.themeMode)
+                app.preferences.theme(before.theme)
             }
         }
     }

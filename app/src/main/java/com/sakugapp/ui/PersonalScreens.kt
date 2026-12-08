@@ -42,11 +42,11 @@ import java.time.format.*
     fun toggle(name:String){chosen=ArrayList(if(name in chosen)chosen-name else chosen+name)}
     val list=rememberLazyListState();val byName=remember(notes){notes.associate{it.name to it.note}}
     val shown=remember(tags,notes,query,sort){PersonalRules.searchable(tags,notes,query,sort)}
-    val settings by app.settings.collectAsStateWithLifecycle();val light=themeIsLight(settings.themeMode,androidx.compose.foundation.isSystemInDarkTheme())
+    val settings by app.settings.collectAsStateWithLifecycle();val light=settings.lightTheme
     Column(Modifier.fillMaxSize().testTag("tag-favorites-page")){
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
             ActionIcon(R.drawable.ic_back,text(R.string.ui_back_to_app),back)
-            Text(text(R.string.ui_tag_favorites),style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
+            PageTitle(text(R.string.ui_tag_favorites), Modifier.weight(1f))
             ActionIcon(R.drawable.ic_check,text(R.string.ui_select_tags),{picking=!picking},Modifier.testTag("select-tags"),selected=picking)
             Box{ActionIcon(R.drawable.ic_more,text(R.string.ui_sort_tags),{sorting=true},Modifier.testTag("sort-tags"))
                 TileMenu(sorting,{sorting=false}){listOf(R.string.ui_tags_recent,R.string.ui_tags_name,R.string.ui_tags_oldest).forEachIndexed{i,label->AppMenuItem(icon=R.drawable.ic_drag,selected=sort==i,text={Text(text(label))},onClick={sort=i;sorting=false})}}
@@ -90,6 +90,7 @@ import java.time.format.*
     var clear by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
     val decoded=remember(rows){rows.mapNotNull{row->runCatching{row to LibraryCodec.decodePost(row.snapshot)}.getOrNull()}}
     val groups=remember(decoded){decoded.groupBy{Instant.ofEpochMilli(it.first.viewedAt).atZone(ZoneId.systemDefault()).toLocalDate()}}
+    val radius = MaterialTheme.shapes.medium.topStart
     val settings by app.settings.collectAsStateWithLifecycle();val metered by remember{meteredNetwork(context)}.collectAsStateWithLifecycle(initialValue=true)
     val locale=LocalConfiguration.current.locales[0]
     fun operation(action:suspend()->Unit){scope.launch{try{action();error=null}catch(e:CancellationException){throw e}catch(e:Exception){error=libraryError(context,e)}}}
@@ -97,12 +98,12 @@ import java.time.format.*
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
             ActionIcon(R.drawable.ic_back,text(R.string.ui_back_to_app),back)
             Icon(painterResource(R.drawable.ic_movie),null,Modifier.size(22.dp));Spacer(Modifier.width(8.dp))
-            Text(text(R.string.ui_browsing_history),style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
+            PageTitle(text(R.string.ui_browsing_history), Modifier.weight(1f))
             TextButton(enabled=rows.isNotEmpty(),onClick={clear=true},modifier=Modifier.testTag("clear-browsing-history")){
                 Icon(painterResource(R.drawable.ic_close),null,Modifier.size(20.dp));Spacer(Modifier.width(4.dp));Text(text(R.string.ui_clear))
             }
         }
-        Surface(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),shape=RoundedCornerShape(16.dp),color=MaterialTheme.colorScheme.surfaceContainerHigh){
+        Surface(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),shape=MaterialTheme.shapes.medium,color=MaterialTheme.colorScheme.surfaceContainerHigh){
             Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                     Column(Modifier.weight(1f)){
@@ -124,7 +125,7 @@ import java.time.format.*
                     Text(label,style=MaterialTheme.typography.titleSmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(top=16.dp,bottom=8.dp,start=4.dp))
                 }
                 itemsIndexed(entries,key={_,entry->entry.first.id}){index,(row,post)->
-                    val shape=RoundedCornerShape(topStart=if(index==0)12.dp else 0.dp,topEnd=if(index==0)12.dp else 0.dp,bottomStart=if(index==entries.lastIndex)12.dp else 0.dp,bottomEnd=if(index==entries.lastIndex)12.dp else 0.dp)
+                    val shape=RoundedCornerShape(topStart=if(index==0)radius else androidx.compose.foundation.shape.CornerSize(0.dp),topEnd=if(index==0)radius else androidx.compose.foundation.shape.CornerSize(0.dp),bottomStart=if(index==entries.lastIndex)radius else androidx.compose.foundation.shape.CornerSize(0.dp),bottomEnd=if(index==entries.lastIndex)radius else androidx.compose.foundation.shape.CornerSize(0.dp))
                     Surface(shape=shape,color=MaterialTheme.colorScheme.surface){Column{
                     Row(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically){
                         Row(Modifier.weight(1f).clickable{restoreIndex=list.firstVisibleItemIndex;restoreOffset=list.firstVisibleItemScrollOffset;open(post,decoded.map{it.second})}.testTag("viewed-post-${post.id}"),verticalAlignment=Alignment.CenterVertically){

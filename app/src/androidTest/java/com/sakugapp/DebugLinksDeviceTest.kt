@@ -40,7 +40,7 @@ class DebugLinksDeviceTest {
         val post=fixture().copy(fileUrl=file.toURI().toString(),fileExt="mp4")
         try{
             for(light in listOf(false,true))for(scale in listOf(.75f,1.25f)){
-                ui.runOnUiThread{app=AppViewModel(ui.activity.application);ui.activity.setContent{SakugappTheme(light,scale){Surface(Modifier.fillMaxSize().systemBarsPadding()){PostDetail(post,AppSettings(fontScale=scale),false,app,false,{},{},{login++},{},{},false,true,{true})}}}}
+                ui.runOnUiThread{app=AppViewModel(ui.activity.application);ui.activity.setContent{SakugappTheme(if (light) AppTheme.MIST else AppTheme.FRAME,scale){Surface(Modifier.fillMaxSize().systemBarsPadding()){PostDetail(post,AppSettings(fontScale=scale),false,app,false,{},{},{login++},{},{},false,true,{true})}}}}
                 ui.waitUntil(20000){ui.onAllNodesWithContentDescription(ui.activity.getString(R.string.ui_video_frame_rendered)).fetchSemanticsNodes().isNotEmpty()}
                 ui.onNodeWithTag("detail-actions").performScrollTo()
                 val tags=listOf("previous-post","next-post","vote-icon","favorite-action","share-post","download-video")
@@ -74,7 +74,7 @@ class DebugLinksDeviceTest {
     @Test fun toolbarFavoritePickerCanSelectAndCancelWithoutChangingOtherFavorites()=runBlocking<Unit>{
         lateinit var app:AppViewModel
         val post=fixture().copy(id=98765001L)
-        ui.runOnUiThread{app=AppViewModel(ui.activity.application);ui.activity.setContent{SakugappTheme(false){Surface(Modifier.fillMaxSize().systemBarsPadding()){FavoriteControl(post,app)}}}}
+        ui.runOnUiThread{app=AppViewModel(ui.activity.application);ui.activity.setContent{SakugappTheme(AppTheme.FRAME){Surface(Modifier.fillMaxSize().systemBarsPadding()){FavoriteControl(post,app)}}}}
         app.localLibrary.ready()
         try{
             ui.waitUntil(10000){app.library.value.folders.any{it.id==1L}}
@@ -89,7 +89,7 @@ class DebugLinksDeviceTest {
     }
     @Test fun actualPostsGridHonorsBothAxesAtZeroAndTenForSixEightAndTwelveColumns(){
         val posts=posts(48);var settings by mutableStateOf(AppSettings(columns=6,cardSpacing=0f));lateinit var grid:LazyGridState
-        ui.runOnUiThread{val app=AppViewModel(ui.activity.application);ui.activity.setContent{SakugappTheme(false){Surface(Modifier.fillMaxSize().systemBarsPadding()){
+        ui.runOnUiThread{val app=AppViewModel(ui.activity.application);ui.activity.setContent{SakugappTheme(AppTheme.FRAME){Surface(Modifier.fillMaxSize().systemBarsPadding()){
             grid=rememberLazyGridState();CompositionLocalProvider(LocalTagActions provides app){PostsScreen(FeedState(posts=posts,endReached=true),grid,settings,emptyList(),false,app,{},{},{},{})}
         }}}}
         for(columns in listOf(6,8,12))for(spacing in listOf(0f,10f)){

@@ -38,10 +38,11 @@ class AppearanceAndDownloadTest {
         val url=UrlPolicy.artistWiki("a&title=b#c").toHttpUrl()
         assertEquals("www.sakugabooru.com",url.host);assertEquals("a&title=b#c",url.queryParameter("title"));assertEquals(1,url.querySize)
     }
-    @Test fun bothThemesKeepTagTextReadableAndUseDifferentBackgrounds(){
-        assertTrue(appColors(true).background.luminance()>0.9f);assertTrue(appColors(false).background.luminance()<0.02f)
-        for(light in listOf(true,false)) {
-            val bg=appColors(light).background.luminance()
+    @Test fun themesKeepTagTextReadableAndUseDifferentBackgrounds(){
+        assertTrue(appColors(AppTheme.MIST).background.luminance()>.88f);assertTrue(appColors(AppTheme.FRAME).background.luminance()<0.02f)
+        for (theme in AppTheme.entries) {
+            val light = theme.isLight
+            val bg=appColors(theme).background.luminance()
             for(color in listOf(copyrightColor(light),artistColor(light))) {
                 val fg=color.luminance();val contrast=(maxOf(bg,fg)+0.05f)/(minOf(bg,fg)+0.05f)
                 assertTrue("Readable tag text in $light theme: $contrast",contrast>=4.5f)

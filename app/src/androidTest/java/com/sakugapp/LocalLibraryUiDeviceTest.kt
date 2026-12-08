@@ -32,7 +32,7 @@ class LocalLibraryUiDeviceTest {
         val folderName="Device UI collection"
         ui.runOnUiThread{app=ViewModelProvider(ui.activity)[AppViewModel::class.java]}
         try{
-            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false){
+            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME){
                 Column{FavoriteControl(post,app);OriginalTag(Tag("character_animation",TagCategory.OTHER),MaterialTheme.colorScheme.onSurface,{searched=it},Modifier.testTag("original-tag-sample"))}
             }}}
             ui.waitUntil(15000){app.library.value.folders.any{it.id==1L}}
@@ -45,7 +45,7 @@ class LocalLibraryUiDeviceTest {
             ui.onNodeWithText("Close",substring=false).performClick()
             ui.onNodeWithTag("original-tag-sample").performClick();assertEquals("character_animation",searched)
             ui.onNodeWithTag("favorite-action").assertIsSelected()
-            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false){LibraryScreen(app){_,_->}}}}
+            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME){LibraryScreen(app){_,_->}}}}
             val id=app.library.value.folders.single{it.name==folderName}.id
             ui.onNodeWithText(folderName,substring=false).assertExists()
             ui.onNodeWithTag("post-media-${post.id}").assertDoesNotExist()
@@ -62,7 +62,7 @@ class LocalLibraryUiDeviceTest {
             ui.onNodeWithTag("post-media-${post.id}").assertIsDisplayed()
             UiEvidence.capture("phone-local-favorites.png")
             ui.onNodeWithTag("folder-back").performClick()
-            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false){FavoriteControl(post,app)}}}
+            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME){FavoriteControl(post,app)}}}
             ui.onNodeWithTag("favorite-action").performClick()
             ui.onNodeWithTag("remove-favorite").performClick()
             ui.waitUntil(10000){!app.library.value.contains(post.id)}

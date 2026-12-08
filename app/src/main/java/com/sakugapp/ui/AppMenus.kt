@@ -4,7 +4,6 @@ package com.sakugapp.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,7 +17,7 @@ import com.sakugapp.R
 
 /** One popup surface, consistent rows and a checked selection; no nested cards. */
 @Composable internal fun TileMenu(expanded:Boolean,onDismissRequest:()->Unit,modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit){
-    DropdownMenu(expanded=expanded,onDismissRequest=onDismissRequest,shape=RoundedCornerShape(16.dp),
+    DropdownMenu(expanded=expanded,onDismissRequest=onDismissRequest,shape=MaterialTheme.shapes.medium,
         containerColor=MaterialTheme.colorScheme.surfaceContainerLow,tonalElevation=0.dp,shadowElevation=4.dp,
         modifier=modifier.widthIn(max=320.dp),content=content)
 }
@@ -26,11 +25,11 @@ import com.sakugapp.R
 @Composable internal fun AppMenuItem(text:@Composable ()->Unit,onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,
     @DrawableRes icon:Int?=R.drawable.ic_tune,selected:Boolean=false,destructive:Boolean=false,toned:Boolean=false){
     val colors=MaterialTheme.colorScheme;val checked=selected
-    val foreground=if(destructive)colors.error else colors.onSurface
+    val foreground=when{destructive->colors.error;selected->colors.onSecondaryContainer;else->colors.onSurface}
     DropdownMenuItem(text={ProvideTextStyle(MaterialTheme.typography.bodyMedium,text)},onClick=onClick,enabled=enabled,
         leadingIcon=icon?.let{value->{Icon(painterResource(value),null,Modifier.size(20.dp))}},
         trailingIcon=if(selected)({Icon(painterResource(R.drawable.ic_check),null,Modifier.size(18.dp))})else null,
-        modifier=modifier.padding(horizontal=4.dp,vertical=1.dp).clip(RoundedCornerShape(10.dp))
+        modifier=modifier.padding(horizontal=4.dp,vertical=1.dp).clip(MaterialTheme.shapes.small)
             .background(when{selected->colors.secondaryContainer;toned->colors.surfaceContainerHigh;else->Color.Transparent})
             .heightIn(min=48.dp).semantics{this.selected=checked},
         contentPadding=PaddingValues(horizontal=10.dp,vertical=2.dp),

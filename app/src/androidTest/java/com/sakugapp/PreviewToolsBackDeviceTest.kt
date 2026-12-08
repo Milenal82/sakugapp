@@ -35,7 +35,7 @@ class PreviewToolsBackDeviceTest {
         var searched=""
         val names=mapOf(work.name to "灵能百分百",artist.name to "中村丰")
         val post=fixture().copy(tags=listOf(work,artist),previewUrl=null,fileUrl=null,fileExt=null)
-        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(light){Surface(Modifier.fillMaxSize()){
+        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(if (light) AppTheme.MIST else AppTheme.FRAME){Surface(Modifier.fillMaxSize()){
             Box(Modifier.systemBarsPadding().padding(12.dp).widthIn(max=360.dp)){
                 if(details)DetailTags(post.tags,light,{searched=it},{},names)
                 else PostCard(post,AppSettings(chineseDetailTranslations=enabled),false,false,{}, {searched=it},{},{},previewNames=names)
@@ -61,7 +61,7 @@ class PreviewToolsBackDeviceTest {
 
     @Test fun frameTilesStayInOneRowAndReflectTheSelectedDirection(){
         val deltas=mutableListOf<Int>();var width by mutableStateOf(320.dp)
-        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false,1.25f){Surface(Modifier.fillMaxSize()){
+        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME,1.25f){Surface(Modifier.fillMaxSize()){
             Box(Modifier.systemBarsPadding().width(width)){
                 FrameControlBar(null,0,0,true,{deltas+=it},active=true,actions={Row{
                     ActionIcon(R.drawable.ic_unlock,"Lock",{},touchSize=36.dp)

@@ -13,7 +13,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -58,7 +57,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
     val children=remember(state.subfolders,actualId){state.subfolders.filter{it.folderId==actualId}}
     val parentTitle=if(folder==null)text(R.string.ui_all_favorites)else folderName(folder,context)
     val title=child?.name ?: parentTitle
-    val settings=preferences.copy(lightTheme=themeIsLight(preferences.themeMode,isSystemInDarkTheme()),columns=GridPolicy.effective(preferences.columns,LocalConfiguration.current.smallestScreenWidthDp))
+    val settings=preferences.copy(columns=GridPolicy.effective(preferences.columns,LocalConfiguration.current.smallestScreenWidthDp))
     val metered by remember(context){meteredNetwork(context.applicationContext)}.collectAsStateWithLifecycle(initialValue=true)
     var more by remember{mutableStateOf(false)}
     var manage by remember{mutableStateOf(false)}
@@ -131,7 +130,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
                     }
                 }else{
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                        Text(text(R.string.ui_local_library),style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
+                        PageTitle(text(R.string.ui_local_library), Modifier.weight(1f))
                         Box{
                             ActionIcon(R.drawable.ic_more,text(R.string.ui_menu),{more=true},Modifier.testTag("library-more"))
                             TileMenu(more,{more=false}){

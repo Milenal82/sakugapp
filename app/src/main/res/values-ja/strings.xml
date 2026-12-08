@@ -293,10 +293,6 @@
     <string name="ui_wrap_tags">タグを折り返す</string>
     <string name="ui_play_preview">プレビュー</string>
     <string name="ui_stop_preview">プレビュー停止</string>
-    <string name="ui_theme_mode">テーマ</string>
-    <string name="ui_theme_system">システムに合わせる</string>
-    <string name="ui_theme_dark">ダーク</string>
-    <string name="ui_theme_light">ライト</string>
     <string name="ui_card_spacing">カード間隔：%1$s dp</string>
     <string name="ui_duration_unknown">再生時間は未取得です</string>
     <string name="ui_preview_options">プレビュー操作</string>
@@ -426,7 +422,6 @@
     <string name="ui_tag_vertical_spacing">タグの行間：%1$d dp</string>
     <string name="ui_feed_window_hint">メモリには直近に読み込んだ %1$d 件を保持します。</string>
     <string name="ui_accent_color">アクセントカラー</string>
-    <string name="ui_accent_default">標準</string>
     <string name="ui_accent_blue">ブルー（シアン）</string>
     <string name="ui_accent_pink">ピンク</string>
     <string name="ui_order_folders">フォルダーの並べ替え</string>
@@ -440,9 +435,11 @@
     <string name="ui_delete_subfolder_warning">分類のみ解除します。投稿は親フォルダーに残ります。</string>
     <string name="ui_backup_subfolder_counts">サブフォルダー：%1$d · 分類：%2$d</string>
     <string name="ui_appearance_display">外観と表示</string>
-    <string name="ui_color_theme">カラーテーマ</string>
-    <string name="ui_theme_sakura">桜ピンク</string>
-    <string name="ui_theme_mint">ミントグリーン</string>
+    <string name="ui_color_theme">テーマ</string>
+    <string name="ui_theme_frame">FRAME · 黒と黄の作業台</string>
+    <string name="ui_theme_mist">MIST · やわらかな白</string>
+    <string name="ui_theme_cut">CUT · バウハウス</string>
+    <string name="ui_recent_searches">最近の検索</string>
     <string name="ui_video_playback">動画と再生</string>
     <string name="ui_data_management">データ管理</string>
     <string name="ui_single_directory">動画の保存先</string>

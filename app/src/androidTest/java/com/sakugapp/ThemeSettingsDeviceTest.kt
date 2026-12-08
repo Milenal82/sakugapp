@@ -43,7 +43,7 @@ class ThemeSettingsDeviceTest {
                 p[stringPreferencesKey("accent")]="blue";p[stringPreferencesKey("themeMode")]="light"
                 p[floatPreferencesKey("fontScale")]=1.15f;p[floatPreferencesKey("tagVerticalSpacing")]=5f;p[stringPreferencesKey("history")]="animated order:score"}
             val store=PreferencesStore(ui.activity,raw)
-            fun fixed(p:AppSettings){assertTrue(p.gestures && p.screenshot && p.loop && p.muted && p.mobilePreview);assertFalse(p.wifiImages);assertEquals("mint",p.accent)}
+            fun fixed(p:AppSettings){assertTrue(p.gestures && p.screenshot && p.loop && p.muted && p.mobilePreview);assertFalse(p.wifiImages);assertEquals(AppTheme.MIST,p.theme)}
             fixed(store.settings.first());store.initializeTheme();fixed(PreferencesStore(ui.activity,raw).settings.first())
             assertEquals(1.15f,store.settings.first().fontScale,0f);assertEquals(5f,store.settings.first().tagVerticalSpacing,0f)
             assertEquals("animated order:score",store.history.first().single())
@@ -57,7 +57,7 @@ class ThemeSettingsDeviceTest {
             personal.recording(false);personal.record(p[0]);assertEquals(p[0].id,personal.history.first().first().id)
         }finally{db.close();scope.cancel();file.delete()}
     }
-    @Test fun compactSettingsPaletteMenusAndFolderActionsKeepTheirBehavior(){
+    @Test fun themeChoicesMenusAndFolderActionsKeepTheirBehavior(){
         lateinit var app:AppViewModel;ui.runOnUiThread{app=ViewModelProvider(ui.activity)[AppViewModel::class.java]}
         val before=app.settings.value
         ui.onNodeWithTag("main-menu").performClick()
@@ -66,13 +66,14 @@ class ThemeSettingsDeviceTest {
         for(id in listOf(R.string.ui_gestures_enabled,R.string.ui_enable_snapshot_sharing,R.string.ui_default_loop,R.string.ui_default_mute,R.string.ui_allow_previews_on_metered_networks,R.string.ui_load_images_only_on_unmetered_networks,R.string.ui_record_browsing_history))
             ui.onAllNodesWithText(ui.activity.getString(id),substring=false).assertCountEquals(0)
         try{
-            for((palette,mode)in listOf("pink" to "light","pink" to "dark","mint" to "light","mint" to "dark")){
-                runBlocking{app.preferences.theme(mode)}
-                ui.onNodeWithTag("accent-$palette").performScrollTo().performClick()
-                ui.waitUntil(10000){app.settings.value.accent==palette && app.settings.value.themeMode==mode}
-                assertEquals(palette,runBlocking{PreferencesStore(ui.activity).settings.first().accent})
-                ui.waitForIdle()
-                UiEvidence.capture("v122-settings-$palette-$mode.png")
+            for (theme in AppTheme.entries) {
+                val option = ui.onNodeWithTag("theme-${theme.id}")
+                option.performScrollTo().performClick()
+                ui.waitUntil(10000) { app.settings.value.theme == theme }
+                option.assertIsSelected()
+                assertEquals(theme, runBlocking { PreferencesStore(ui.activity).settings.first().theme })
+                assertEquals(before.copy(theme = theme), app.settings.value)
+                UiEvidence.capture("theme-settings-${theme.id}.png")
             }
             ui.onNodeWithTag("main-menu").performClick()
             ui.onNodeWithTag("menu-settings").assertIsSelected()
@@ -88,13 +89,13 @@ class ThemeSettingsDeviceTest {
                 ui.onNodeWithText(ui.activity.getString(R.string.ui_rename)).performClick()
                 ui.onNode(hasText("Theme folder") and hasSetTextAction()).assertExists();ui.onNodeWithText(ui.activity.getString(R.string.ui_cancel)).performClick()
             }finally{runBlocking{app.localLibrary.deleteFolder(folder)}}
-        }finally{runBlocking{app.preferences.theme(before.themeMode);app.preferences.accent(before.accent)}}
+        }finally{runBlocking{app.preferences.theme(before.theme)}}
     }
     @Test fun defaultPlaybackIgnoresOldFlagsAndTemporaryControlsAndScreenshotStillWork(){
         val file=File(ui.activity.cacheDir,"v122-player.mp4")
         instrumentation.context.assets.open("frame-index-vfr.mp4").use{input->file.outputStream().use{input.copyTo(it)}}
         var player:Player?=null
-        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(true,accent="pink"){
+        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.CUT){
             Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())){
                 VideoPanel(file.toURI().toString(),AppSettings(muted=false,loop=false,gestures=false,screenshot=false),onPlayerReady={player=it})
             }

@@ -4,7 +4,6 @@ package com.sakugapp.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -38,18 +37,19 @@ internal fun folderName(folder:FavoriteFolder,context:android.content.Context)=i
         }
         OutlinedTextField(name,{name=it.take(80)},label={Text(text(R.string.ui_folder_name))})
         TextButton(enabled=name.isNotBlank(),onClick={operation{val id=app.localLibrary.createFolder(name);app.localLibrary.membership(post,id,true);name=""}}){Text(text(R.string.ui_new_folder))}
-        if(saved)TextButton(onClick={operation{app.localLibrary.batch(setOf(post.id),null,null)}},modifier=Modifier.testTag("remove-favorite")){Text(text(R.string.ui_remove_favorite))}
+        if(saved)TextButton(colors=ButtonDefaults.textButtonColors(contentColor=MaterialTheme.colorScheme.error),onClick={operation{app.localLibrary.batch(setOf(post.id),null,null)}},modifier=Modifier.testTag("remove-favorite")){Text(text(R.string.ui_remove_favorite))}
         if(state.error)Text(text(R.string.ui_library_failed),color=MaterialTheme.colorScheme.error)
         error?.let{Text(it,color=MaterialTheme.colorScheme.error)}
     }},confirmButton={TextButton(onClick={manage=false}){Text(text(R.string.ui_close))}})
 }
 
 @Composable internal fun FolderSelectionTile(name:String,checked:Boolean,modifier:Modifier=Modifier,change:(Boolean)->Unit){
-    Surface(shape=RoundedCornerShape(12.dp),color=if(checked)MaterialTheme.colorScheme.primary.copy(alpha=.10f)else MaterialTheme.colorScheme.surfaceContainerHigh,
+    Surface(shape=MaterialTheme.shapes.small,color=if(checked)MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor=if(checked)MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
         border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth().padding(vertical=3.dp)){
         Row(modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=checked,role=Role.Checkbox,onValueChange=change)
             .semantics{contentDescription=name}.padding(horizontal=8.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
-            Checkbox(checked=checked,onCheckedChange=null)
+            Checkbox(checked=checked,onCheckedChange=null,colors=CheckboxDefaults.colors(checkedColor=MaterialTheme.colorScheme.onPrimaryContainer,checkmarkColor=MaterialTheme.colorScheme.primaryContainer))
             Text(name,Modifier.weight(1f).padding(start=8.dp),style=MaterialTheme.typography.bodyLarge)
         }
     }

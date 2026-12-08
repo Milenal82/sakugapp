@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.sakugapp
 
+import com.sakugapp.data.AppTheme
 import android.content.res.Configuration
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.setContent
@@ -58,7 +59,7 @@ class PlayerRotationDeviceTest {
                 awaitStage("initial portrait",15000){ui.activity.resources.configuration.orientation==Configuration.ORIENTATION_PORTRAIT}
             }
             val browseConfiguration=ui.activity.resources.configuration.orientation
-            ui.runOnUiThread{activity.setContent{SakugappTheme(false){Column(Modifier.systemBarsPadding().verticalScroll(rememberScrollState())){VideoPanel(file.toURI().toString(),AppSettings(),onPlayerReady={player=it;instances.incrementAndGet()})}}}}
+            ui.runOnUiThread{activity.setContent{SakugappTheme(AppTheme.FRAME){Column(Modifier.systemBarsPadding().verticalScroll(rememberScrollState())){VideoPanel(file.toURI().toString(),AppSettings(),onPlayerReady={player=it;instances.incrementAndGet()})}}}}
             awaitStage("video ready",15000){playerMatches{it?.playbackState==Player.STATE_READY}}
             ui.onNodeWithTag("more-controls").scrollIntoViewIfNeeded().performClick()
             ui.onNodeWithTag("speed-1.5").performScrollTo().performClick()

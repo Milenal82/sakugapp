@@ -65,8 +65,7 @@ class AppViewModel @JvmOverloads constructor(application:Application,discoveryOv
     fun language(value:String) { viewModelScope.launch { LocaleCoordinator.choose(getApplication(),value,preferences) } }
     fun clearHistory() { viewModelScope.launch { preferences.clearHistory() } }
     fun deleteHistory(query:String) { viewModelScope.launch { preferences.deleteHistory(query) } }
-    fun theme(value:String){viewModelScope.launch{preferences.theme(value)}}
-    fun accent(value:String){viewModelScope.launch{preferences.accent(value)}}
+    fun theme(value: AppTheme){viewModelScope.launch{preferences.theme(value)}}
     fun librarySort(value:Int){viewModelScope.launch{preferences.librarySort(value)}}
     fun columns(value:Int) { viewModelScope.launch { preferences.columns(value) } }
     fun login(name:String,password:String) {

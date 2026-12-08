@@ -79,7 +79,7 @@ class PageCacheDeviceTest {
     }
     @Test fun fullscreenAndPlayerReplacementKeepTheSamePageBytes()=runBlocking{
         val cache=session();var player:Player?=null;var show by mutableStateOf(true)
-        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false){CompositionLocalProvider(LocalPageVideoCache provides cache){if(show)VideoPanel(videoUrl,onPlayerReady={player=it},videoDimensions=320 to 180)}}}}
+        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME){CompositionLocalProvider(LocalPageVideoCache provides cache){if(show)VideoPanel(videoUrl,onPlayerReady={player=it},videoDimensions=320 to 180)}}}}
         try{
             ui.waitUntil(15000){var ready=false;ui.runOnUiThread{ready=player?.playbackState==Player.STATE_READY};ready}
             withContext(Dispatchers.IO){read(cache)};val requests=server.requestCount;val original=player

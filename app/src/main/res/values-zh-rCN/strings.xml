@@ -293,10 +293,6 @@
     <string name="ui_wrap_tags">标签自动换行</string>
     <string name="ui_play_preview">预览视频</string>
     <string name="ui_stop_preview">停止预览</string>
-    <string name="ui_theme_mode">主题模式</string>
-    <string name="ui_theme_system">跟随系统主题</string>
-    <string name="ui_theme_dark">深色</string>
-    <string name="ui_theme_light">浅色</string>
     <string name="ui_card_spacing">卡片间距：%1$s dp</string>
     <string name="ui_duration_unknown">尚未取得时长</string>
     <string name="ui_preview_options">预览选项</string>
@@ -426,7 +422,6 @@
     <string name="ui_tag_vertical_spacing">标签垂直间距：%1$d dp</string>
     <string name="ui_feed_window_hint">仅在内存中保留最近加载的 %1$d 条帖子。</string>
     <string name="ui_accent_color">主题强调色</string>
-    <string name="ui_accent_default">默认</string>
     <string name="ui_accent_blue">蓝色（青色）</string>
     <string name="ui_accent_pink">粉色</string>
     <string name="ui_order_folders">收藏夹排序</string>
@@ -440,9 +435,11 @@
     <string name="ui_delete_subfolder_warning">只移除分类，帖子仍保留在父收藏夹中。</string>
     <string name="ui_backup_subfolder_counts">子收藏夹：%1$d · 分类关系：%2$d</string>
     <string name="ui_appearance_display">外观与显示</string>
-    <string name="ui_color_theme">配色主题</string>
-    <string name="ui_theme_sakura">樱花粉</string>
-    <string name="ui_theme_mint">薄荷绿</string>
+    <string name="ui_color_theme">主题</string>
+    <string name="ui_theme_frame">FRAME · 黑黄工作台</string>
+    <string name="ui_theme_mist">MIST · 极简雾白</string>
+    <string name="ui_theme_cut">CUT · 包豪斯</string>
+    <string name="ui_recent_searches">最近搜索</string>
     <string name="ui_video_playback">视频与播放</string>
     <string name="ui_data_management">数据与管理</string>
     <string name="ui_single_directory">单个视频下载目录</string>

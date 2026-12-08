@@ -35,7 +35,7 @@ class SuggestionInputDeviceTest {
                 return options.take(1) // captured public response; only request timing is injected
             }
         }
-        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false){Column{
+        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME){Column{
             val state=rememberSuggestions(value,true,source)
             OutlinedTextField(value,{value=it})
             TagSuggestionsMenu(state,false){tag->val edit=SearchEditing.complete(value.text,value.selection.start,tag);value=TextFieldValue(edit.text,TextRange(edit.cursor))}

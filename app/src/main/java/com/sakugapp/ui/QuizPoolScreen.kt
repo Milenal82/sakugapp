@@ -38,7 +38,7 @@ import kotlinx.coroutines.*
     }
     Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter){
         LazyColumn(state=rememberLazyListState(),modifier=Modifier.widthIn(max=700.dp).fillMaxSize().imePadding().testTag("pool-list"),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            item{Text(text(R.string.ui_pool_manage),style=MaterialTheme.typography.titleLarge)}
+            item{PageTitle(text(R.string.ui_pool_manage))}
             item{
                 Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
                     listOf(false to R.string.ui_all_works,true to R.string.ui_custom_pool).forEach{(custom,label)->

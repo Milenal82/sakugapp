@@ -19,7 +19,7 @@ class CommunityUiDeviceTest {
     private fun post()=PostParser.posts(InstrumentationRegistry.getInstrumentation().context.assets.open("library-real-posts.json").bufferedReader().use{it.readText()}).first()
     @Test fun guestStarGuidesToLoginAndCommentBodyStartsCollapsed(){
         val post=post();var guided=0
-        ui.runOnUiThread{val app=ViewModelProvider(ui.activity)[AppViewModel::class.java];ui.activity.setContent{SakugappTheme(false){Column{VoteControl(post,app,{},{guided++});CommentsPanel(post,app,{guided++},{})}}}}
+        ui.runOnUiThread{val app=ViewModelProvider(ui.activity)[AppViewModel::class.java];ui.activity.setContent{SakugappTheme(AppTheme.FRAME){Column{VoteControl(post,app,{},{guided++});CommentsPanel(post,app,{guided++},{})}}}}
         ui.onNodeWithTag("comments-toggle").assertIsDisplayed()
         ui.onNodeWithTag("comments-content").assertDoesNotExist()
         ui.onNodeWithTag("vote-icon").performClick();ui.runOnUiThread{assertEquals(1,guided)}

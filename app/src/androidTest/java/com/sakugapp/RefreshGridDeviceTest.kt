@@ -40,7 +40,7 @@ class RefreshGridDeviceTest {
         lateinit var model:FeedViewModel;lateinit var grid:LazyGridState;lateinit var app:AppViewModel
         ui.runOnUiThread{
             app=ViewModelProvider(ui.activity)[AppViewModel::class.java];model=FeedViewModel(SavedStateHandle(mapOf("query" to "animated order:score")),repository)
-            ui.activity.setContent{SakugappTheme(false){Surface(Modifier.fillMaxSize().systemBarsPadding()){
+            ui.activity.setContent{SakugappTheme(AppTheme.FRAME){Surface(Modifier.fillMaxSize().systemBarsPadding()){
                 val state by model.state.collectAsStateWithLifecycle();grid=rememberLazyGridState()
                 CompositionLocalProvider(LocalTagActions provides app){PostsScreen(state,grid,AppSettings(),emptyList(),false,app,model::search,{},{model.loadMore()},{refreshes++;model.refresh()})}
             }}}

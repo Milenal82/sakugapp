@@ -86,8 +86,9 @@ class BrowsingUpgradeTest {
         assertTrue(last.endReached)
     }
     @Test fun scoreRedHasReadableContrastInBothThemes(){
-        for(light in listOf(false,true)){
-            val a=scoreColor(light).luminance();val b=appColors(light).surface.luminance()
+        for(theme in AppTheme.entries){
+            val light = theme.isLight
+            val a=scoreColor(light).luminance();val b=appColors(theme).surface.luminance()
             assertTrue((maxOf(a,b)+0.05f)/(minOf(a,b)+0.05f)>=4.5f)
         }
     }

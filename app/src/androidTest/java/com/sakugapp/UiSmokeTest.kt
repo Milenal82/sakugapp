@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.sakugapp
 
+import com.sakugapp.data.AppTheme
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -54,8 +55,8 @@ class UiSmokeTest {
         ui.onNodeWithContentDescription("Dark").performClick().assertIsSelected()
         org.junit.Assert.assertTrue("Dark settings background",screenLuminance()<0.2f)
         }finally{
-            ui.runOnUiThread{app.theme("dark")}
-            ui.waitUntil(10000){app.settings.value.themeMode=="dark"}
+            ui.runOnUiThread{app.theme(AppTheme.FRAME)}
+            ui.waitUntil(10000){app.settings.value.theme == AppTheme.FRAME}
         }
     }
     @Test fun scoreShortcutsReplaceOnlyTheScoreCondition(){

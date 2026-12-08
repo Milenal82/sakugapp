@@ -2,6 +2,7 @@
 package com.sakugapp
 
 import androidx.activity.compose.setContent
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.SavedStateHandle
@@ -11,21 +12,28 @@ import com.google.gson.Gson
 import com.sakugapp.data.*
 import com.sakugapp.ui.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import org.junit.*
 import org.junit.Assert.*
 import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 
 /** Real native screens/Media3 over legal local fixtures; never a live-account or network assertion. */
 class ReleaseUiDeviceTest {
  @get:Rule val ui=createAndroidComposeRule<MainActivity>()
- private fun scene():Pair<FeedViewModel,AppViewModel>{
+ private fun scene(postCount: Int = 8, requests: AtomicInteger = AtomicInteger()):Pair<FeedViewModel,AppViewModel>{
   val context=InstrumentationRegistry.getInstrumentation().context
   val video=File(ui.activity.cacheDir,"v130-quiz.mp4");context.assets.open("clip-gop.mp4").use{input->video.outputStream().use{input.copyTo(it)}}
   val base=PostParser.posts(context.assets.open("library-real-posts.json").bufferedReader().use{it.readText()}).first()
   val artists=listOf("artist_with_a_long_original_tag","artist_b","artist_c","artist_d")
-  val posts=(1L..8L).map{base.copy(id=it,previewUrl=null,fileUrl=video.toURI().toString(),fileExt="mp4",tags=listOf(Tag(artists.first(),TagCategory.ARTIST),Tag("test_show",TagCategory.COPYRIGHT)))}
-  val repo=object:PostRepository{override suspend fun page(query:String,page:Int)=PostPage(posts,posts.size)}
+  val posts=(1L..postCount.toLong()).map{base.copy(id=it,previewUrl=null,fileUrl=video.toURI().toString(),fileExt="mp4",tags=listOf(Tag(artists.first(),TagCategory.ARTIST),Tag("test_show",TagCategory.COPYRIGHT)))}
+  val repo=object:PostRepository{
+   override suspend fun page(query:String,page:Int): PostPage {
+    requests.incrementAndGet()
+    return PostPage(posts,posts.size)
+   }
+  }
   val types=artists.associateWith{TagCategory.ARTIST}+mapOf("test_show" to TagCategory.COPYRIGHT)
   lateinit var feed:FeedViewModel;lateinit var app:AppViewModel
   ui.runOnUiThread{feed=FeedViewModel(SavedStateHandle(),repo);app=AppViewModel(ui.activity.application,DiscoveryRepository(repo,{types}),QuizRepository(repo,{types},Random(3)),suggestionsOverride=object:SuggestionSource{override suspend fun suggestions(prefix:String)=emptyList<TagSuggestion>()});ui.activity.setContent{Sakugapp(feed,app)}}
@@ -36,29 +44,72 @@ class ReleaseUiDeviceTest {
   val node=ui.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
   assertTrue("$tag fits width",node.left>=root.left-1 && node.right<=root.right+1)
  }
- @Test fun allFourPalettesBothBackgroundsAndThreeFontSizesFitHomeAndProfile()=runBlocking<Unit>{
-  val(_,app)=scene();val matrix=mutableListOf<Map<String,Any>>()
-  try{
-   for(palette in listOf("default","mint","pink","amber"))for(light in listOf(false,true))for(scale in listOf(.75f,1f,1.25f)){
-    app.preferences.accent(palette);app.preferences.theme(if(light)"light"else"dark");app.preferences.number("fontScale",scale)
-    ui.waitUntil(10000){app.settings.value.accent==palette && app.settings.value.fontScale==scale && app.settings.value.themeMode==(if(light)"light"else"dark")};ui.waitForIdle()
-    ui.onNodeWithTag("nav-search_home").performClick();ui.onNodeWithTag("home-search-input").performScrollTo()
-    val first=ui.onNodeWithTag("home-combined").fetchSemanticsNode().boundsInRoot
-    val second=ui.onNodeWithTag("home-history").fetchSemanticsNode().boundsInRoot
-    assertEquals(first.width,second.width,1f);assertEquals(first.height,second.height,1f)
-    if(scale==1f)UiEvidence.capture("v130-home-$palette-${if(light)"light"else"dark"}-100.png")
-    listOf("home-combined","home-history","home-browsing","home-shows","home-artists","home-explore","home-quiz").forEach(::bounded)
-    val quiz=ui.onNodeWithTag("home-quiz").fetchSemanticsNode().boundsInRoot
-    assertEquals(first.width,quiz.width,1f)
-    ui.onNodeWithTag("nav-profile").performClick();bounded("profile-card")
-    for(tag in listOf("change-avatar","edit-nickname","reset-avatar","reset-nickname"))ui.onNodeWithTag(tag).assertExists()
-    if(palette=="amber" && scale==1.25f)UiEvidence.capture("v130-profile-${if(light)"light"else"dark"}-125.png")
-    bounded("profile-folders");bounded("profile-favorites")
-    matrix+=mapOf("palette" to palette,"background" to if(light)"light"else"dark","font" to scale,"home_and_profile" to "passed")
+ @Test fun threeThemesAndThreeFontSizesFitHomeAndProfile() = runBlocking<Unit> {
+  val (_, app) = scene()
+  val previous = app.settings.value
+  val matrix = mutableListOf<Map<String, Any>>()
+  try {
+   for (theme in AppTheme.entries) for (scale in listOf(.75f, 1f, 1.25f)) {
+    app.preferences.theme(theme)
+    app.preferences.number("fontScale", scale)
+    ui.waitUntil(10000) { app.settings.value.theme == theme && app.settings.value.fontScale == scale }
+    ui.onNodeWithTag("nav-search_home").performClick()
+    bounded("home-search-input")
+    listOf("home-combined", "home-history", "home-browsing", "home-shows", "home-artists", "home-explore", "home-quiz").forEach(::bounded)
+    if (scale == 1f) {
+     ui.onNodeWithTag("home-search-input").performScrollTo()
+     UiEvidence.capture("theme-home-${theme.id}.png")
+    }
+    ui.onNodeWithTag("nav-profile").performClick()
+    bounded("profile-card")
+    for (tag in listOf("change-avatar", "edit-nickname", "reset-avatar", "reset-nickname")) ui.onNodeWithTag(tag).assertExists()
+    for (tag in listOf("profile-folders", "profile-favorites", "profile-account", "profile-blog", "profile-forum", "profile-settings")) bounded(tag)
+    if (scale == 1f) {
+     ui.onNodeWithTag("profile-card").performScrollTo()
+     UiEvidence.capture("theme-profile-${theme.id}.png")
+    }
+    matrix += mapOf("theme" to theme.id, "font" to scale, "home_and_profile" to "passed")
    }
-   val file=File(ui.activity.getExternalFilesDir(null),"ui-evidence/v130-layout-matrix.json");file.parentFile!!.mkdirs();file.writeText(Gson().toJson(matrix))
-   val device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());device.executeShellCommand("cp ${file.path} /sdcard/Download/sakugapp-ui-evidence/v130-layout-matrix.json")
-  }finally{app.preferences.number("fontScale",1f);app.preferences.theme("system");app.preferences.accent("default")}
+   val file = File(ui.activity.getExternalFilesDir(null), "ui-evidence/theme-layout-matrix.json")
+   file.parentFile!!.mkdirs()
+   file.writeText(Gson().toJson(matrix))
+   val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+   device.executeShellCommand("cp ${file.path} /sdcard/Download/sakugapp-ui-evidence/theme-layout-matrix.json")
+  } finally {
+   app.preferences.number("fontScale", previous.fontScale)
+   app.preferences.theme(previous.theme)
+  }
+ }
+ @Test fun switchingThemeKeepsPostsQueryScrollAndRequests() {
+  val requests = AtomicInteger()
+  val (feed, app) = scene(postCount = 30, requests = requests)
+  val previous = app.settings.value.theme
+  val query = "test_show"
+  val history = runBlocking { app.preferences.history.first() }
+  val grid = ui.onNodeWithTag("post-grid")
+  fun position() = grid.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+  try {
+   ui.onNodeWithTag("home-search-input").performTextInput(query)
+   ui.onNodeWithTag("home-submit").performClick()
+   ui.waitUntil(15000) { feed.state.value.query == query && feed.state.value.posts.size == 30 && !feed.state.value.loading }
+   grid.performScrollToIndex(12)
+   val beforePosition = position()
+   val beforeRequests = requests.get()
+   val beforeFeed = feed.state.value
+   for (theme in AppTheme.entries) {
+    runBlocking { app.preferences.theme(theme) }
+    ui.waitUntil(10000) { app.settings.value.theme == theme }
+    ui.waitForIdle()
+    assertEquals(beforeFeed, feed.state.value)
+    assertEquals(beforePosition, position(), .01f)
+    assertEquals(beforeRequests, requests.get())
+   }
+  } finally {
+   runBlocking {
+    app.preferences.theme(previous)
+    if (query !in history) app.preferences.deleteHistory(query)
+   }
+  }
  }
  @Test fun groupedSearchKeepsDraftAndDatesWhileApplyRemainsVisible(){
   val(feed,_)=scene();ui.onNodeWithTag("home-combined").performScrollTo().performClick()

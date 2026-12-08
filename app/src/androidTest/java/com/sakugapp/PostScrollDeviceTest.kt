@@ -48,7 +48,7 @@ class PostScrollDeviceTest {
         val warmed=CountDownLatch(1)
         activityRule.scenario.onActivity{current->activity=current
             val app=ViewModelProvider(current)[AppViewModel::class.java];current.setContent{
-            SakugappTheme(false){Surface(Modifier.fillMaxSize().systemBarsPadding().semantics{testTagsAsResourceId=true}){
+            SakugappTheme(AppTheme.FRAME){Surface(Modifier.fillMaxSize().systemBarsPadding().semantics{testTagsAsResourceId=true}){
                 val grid=rememberLazyGridState()
                 LaunchedEffect(Unit){grid.scrollToItem(100);delay(200);grid.scrollToItem(0);delay(600);warmed.countDown()}
                 PostsScreen(state,grid,AppSettings(tagVerticalSpacing=0f),emptyList(),false,app,{},{},{},{})

@@ -34,8 +34,8 @@ class CompactInterfaceDeviceTest {
         ui.waitUntil(60000){feed.state.value.posts.isNotEmpty() || feed.state.value.error!=null}
         val anchor=feed.state.value.posts.firstOrNull()?.id
         val before=anchor?.let{ui.onNodeWithTag("post-media-$it").fetchSemanticsNode().boundsInRoot}
-        runBlocking{app.preferences.theme("light");app.preferences.flag("wrap",false)}
-        ui.waitUntil(10000){app.settings.value.themeMode=="light" && !app.settings.value.wrapTags}
+        runBlocking{app.preferences.theme(AppTheme.MIST);app.preferences.flag("wrap",false)}
+        ui.waitUntil(10000){app.settings.value.theme == AppTheme.MIST && !app.settings.value.wrapTags}
         ui.onNodeWithTag("main-menu").performClick();ui.onNodeWithText("Settings",substring=false).performClick()
         ui.onNodeWithTag("main-menu").performClick();ui.onNodeWithText("Posts",substring=false).performClick()
         ui.waitForIdle() // Let the Compose test clock finish navigation before UiAutomator polls.
@@ -80,9 +80,9 @@ class CompactInterfaceDeviceTest {
                 val label=if(light)"tablet-light"else"phone-dark"
                 val expected=if(light)600 else 320
                 ui.waitUntil(20000){if(light)ui.activity.resources.configuration.smallestScreenWidthDp>=expected else ui.activity.resources.configuration.screenWidthDp==expected}
-                ui.runOnUiThread{ui.activity.setContent{SakugappTheme(light){
+                ui.runOnUiThread{ui.activity.setContent{SakugappTheme(if (light) AppTheme.MIST else AppTheme.FRAME){
                     CompositionLocalProvider(LocalUriHandler provides object:UriHandler{override fun openUri(uri:String){opened=uri}}){
-                        PostDetail(post,AppSettings(lightTheme=light),false,app,false,{}, {}, {}, {}, {},false,true,{direction=it;true})
+                        PostDetail(post,AppSettings(theme = if (light) AppTheme.MIST else AppTheme.FRAME),false,app,false,{}, {}, {}, {}, {},false,true,{direction=it;true})
                     }
                 }}}
                 ui.waitUntil(15000){ui.onAllNodesWithTag("video-gestures",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}

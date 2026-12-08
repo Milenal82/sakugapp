@@ -27,7 +27,7 @@ class LibraryDocumentsDeviceTest {
         ui.runOnUiThread{app=ViewModelProvider(ui.activity)[AppViewModel::class.java]}
         try{
             runBlocking{val id=app.localLibrary.createFolder(folderName);app.localLibrary.membership(post,id,true)}
-            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false){LibraryScreen(app){_,_->}}}}
+            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME){LibraryScreen(app){_,_->}}}}
             ui.onNodeWithTag("export-favorites").performClick()
             val name=device.wait(Until.findObject(By.clazz("android.widget.EditText")),15000)
             assertNotNull("System filename field",name);name.text=filename

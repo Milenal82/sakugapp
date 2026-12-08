@@ -42,7 +42,7 @@ class SakugabotDeviceTest {
             runBlocking{app.preferences.chineseDetailTranslations(false)}
             ui.waitUntil(5000){!app.settings.value.chineseDetailTranslations}
             ui.runOnUiThread{ui.activity.setContent{val settings by app.settings.collectAsStateWithLifecycle()
-                SakugappTheme(settings.lightTheme){Surface{SettingsScreen(settings,app,{},{})}}
+                SakugappTheme(settings.theme){Surface{SettingsScreen(settings,app,{},{})}}
             }}
             ui.onNodeWithTag("setting-chinese-detail-translations").performScrollTo().assertIsOff().performClick()
             ui.waitUntil(5000){app.settings.value.chineseDetailTranslations}
@@ -69,7 +69,7 @@ class SakugabotDeviceTest {
             ui.runOnUiThread{ui.activity.setContent{
                 val settings by app.settings.collectAsStateWithLifecycle()
                 val names=detailNames(1,tags,settings.chineseDetailTranslations,source)
-                SakugappTheme(light){Surface{Column(Modifier.fillMaxSize().systemBarsPadding().padding(12.dp)){
+                SakugappTheme(if (light) AppTheme.MIST else AppTheme.FRAME){Surface{Column(Modifier.fillMaxSize().systemBarsPadding().padding(12.dp)){
                     Switch(settings.chineseDetailTranslations,app::chineseDetailTranslations,Modifier.testTag("translation-toggle"))
                     DetailTags(tags,light,{searched=it},{},names.mapValues{it.value.chinese})
                 }}}
@@ -102,7 +102,7 @@ class SakugabotDeviceTest {
         var source by mutableStateOf<DetailTranslationSource>(online)
         ui.runOnUiThread{ui.activity.setContent{
             val names=detailNames(2,listOf(tag),true,source)
-            SakugappTheme(false){Surface{Box(Modifier.fillMaxSize().systemBarsPadding().padding(12.dp)){
+            SakugappTheme(AppTheme.FRAME){Surface{Box(Modifier.fillMaxSize().systemBarsPadding().padding(12.dp)){
                 DetailTags(listOf(tag),false,{},{},names.mapValues{it.value.chinese})
             }}}
         }}

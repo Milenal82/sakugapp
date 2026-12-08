@@ -42,8 +42,8 @@ class AdvancedControlsLayoutDeviceTest {
         try{
             for(light in listOf(false,true)){
                 val theme=if(light)"light"else"dark"
-                ui.runOnUiThread{player=null;ui.activity.setContent{SakugappTheme(light){Surface(Modifier.fillMaxSize().systemBarsPadding()){
-                    key(light){Column(Modifier.verticalScroll(rememberScrollState())){VideoPanel(file.toURI().toString(),AppSettings(lightTheme=light),onPlayerReady={player=it})}}
+                ui.runOnUiThread{player=null;ui.activity.setContent{SakugappTheme(if (light) AppTheme.MIST else AppTheme.FRAME){Surface(Modifier.fillMaxSize().systemBarsPadding()){
+                    key(light){Column(Modifier.verticalScroll(rememberScrollState())){VideoPanel(file.toURI().toString(),AppSettings(theme = if (light) AppTheme.MIST else AppTheme.FRAME),onPlayerReady={player=it})}}
                 }}}}
                 ui.waitUntil(20000){matches{it.playbackState==Player.STATE_READY}}
                 ui.onNodeWithTag("speed-controls").assertDoesNotExist()

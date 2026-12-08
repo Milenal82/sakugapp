@@ -289,10 +289,6 @@
     <string name="ui_wrap_tags">Переносить теги</string>
     <string name="ui_play_preview">Включить превью</string>
     <string name="ui_stop_preview">Остановить превью</string>
-    <string name="ui_theme_mode">Тема</string>
-    <string name="ui_theme_system">Как в системе</string>
-    <string name="ui_theme_dark">Тёмная</string>
-    <string name="ui_theme_light">Светлая</string>
     <string name="ui_card_spacing">Интервал: %1$s dp</string>
     <string name="ui_duration_unknown">Длительность пока неизвестна</string>
     <string name="ui_preview_options">Параметры превью</string>
@@ -435,7 +431,6 @@
     <string name="ui_tag_vertical_spacing">Интервал между строками тегов: %1$d dp</string>
     <string name="ui_feed_window_hint">В памяти остаются последние %1$d загруженных публикаций.</string>
     <string name="ui_accent_color">Основной цвет</string>
-    <string name="ui_accent_default">По умолчанию</string>
     <string name="ui_accent_blue">Синий (голубой)</string>
     <string name="ui_accent_pink">Розовый</string>
     <string name="ui_order_folders">Порядок папок</string>
@@ -449,9 +444,11 @@
     <string name="ui_delete_subfolder_warning">Удаляется только классификация. Посты остаются в основной папке.</string>
     <string name="ui_backup_subfolder_counts">Подпапки: %1$d · Связи: %2$d</string>
     <string name="ui_appearance_display">Оформление и отображение</string>
-    <string name="ui_color_theme">Цветовая тема</string>
-    <string name="ui_theme_sakura">Розовая сакура</string>
-    <string name="ui_theme_mint">Мятный</string>
+    <string name="ui_color_theme">Тема</string>
+    <string name="ui_theme_frame">FRAME · Чёрный и жёлтый</string>
+    <string name="ui_theme_mist">MIST · Мягкий белый</string>
+    <string name="ui_theme_cut">CUT · Баухаус</string>
+    <string name="ui_recent_searches">Недавние запросы</string>
     <string name="ui_video_playback">Видео и воспроизведение</string>
     <string name="ui_data_management">Управление данными</string>
     <string name="ui_single_directory">Папка отдельных видео</string>

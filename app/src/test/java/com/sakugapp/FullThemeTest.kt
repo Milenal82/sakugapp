@@ -2,41 +2,56 @@
 package com.sakugapp
 
 import androidx.compose.ui.graphics.Color
-import com.sakugapp.data.*
-import com.sakugapp.ui.*
+import androidx.compose.ui.graphics.luminance
+import com.sakugapp.data.AppSettings
+import com.sakugapp.data.AppTheme
+import com.sakugapp.ui.appColors
+import com.sakugapp.ui.artistColor
+import com.sakugapp.ui.copyrightColor
 import org.junit.Assert.*
 import org.junit.Test
-import kotlin.math.pow
 
 class FullThemeTest {
-    private fun luminance(c:Color):Double{
-        fun linear(v:Float)=if(v<=.04045f)v/12.92 else ((v+.055)/1.055).pow(2.4)
-        return .2126*linear(c.red)+.7152*linear(c.green)+.0722*linear(c.blue)
+    private fun contrast(a: Color, b: Color): Float {
+        val x = a.luminance()
+        val y = b.luminance()
+        return (maxOf(x, y) + .05f) / (minOf(x, y) + .05f)
     }
-    private fun contrast(a:Color,b:Color):Double{val x=luminance(a);val y=luminance(b);return (maxOf(x,y)+.05)/(minOf(x,y)+.05)}
-    @Test fun fourCompletePalettesUseTheirOwnBackgroundsAndReadableText(){
-        for((family,light,background)in listOf(Triple("pink",true,0xFFFFF5F8),Triple("pink",false,0xFF211820),Triple("mint",true,0xFFF0FAF9),Triple("mint",false,0xFF142422),Triple("amber",true,0xFFFFF8EC),Triple("amber",false,0xFF18140F))){
-            val colors=appColors(light,family)
-            assertEquals(Color(background),colors.background)
-            for((text,surface)in listOf(colors.onBackground to colors.background,colors.onSurface to colors.surface,colors.onSurfaceVariant to colors.surfaceContainerHigh,colors.onPrimary to colors.primary,colors.onSecondaryContainer to colors.secondaryContainer))
-                assertTrue("$family/$light text contrast ${contrast(text,surface)}",contrast(text,surface)>=4.5)
-            assertNotEquals(appColors(light).surfaceContainerHigh,colors.surfaceContainerHigh)
-            assertEquals(colors.surface,colors.surfaceContainerLow)
+
+    @Test fun threeThemesUseTheirOwnBackgroundsAndReadableText() {
+        val backgrounds = mapOf(
+            AppTheme.FRAME to Color(0xFF111111),
+            AppTheme.MIST to Color(0xFFF7F8F6),
+            AppTheme.CUT to Color(0xFFF4EFE5),
+        )
+        for ((theme, background) in backgrounds) {
+            val colors = appColors(theme)
+            assertEquals(background, colors.background)
+            val pairs = listOf(
+                colors.onBackground to colors.background,
+                colors.onSurface to colors.surface,
+                colors.onSurfaceVariant to colors.surfaceContainerHigh,
+                colors.primary to colors.surface,
+                colors.onPrimary to colors.primary,
+                colors.onPrimaryContainer to colors.primaryContainer,
+                colors.onSecondary to colors.secondary,
+                colors.onSecondaryContainer to colors.secondaryContainer,
+                colors.onTertiaryContainer to colors.tertiaryContainer,
+                colors.onErrorContainer to colors.errorContainer,
+                colors.inversePrimary to colors.inverseSurface,
+                artistColor(theme.isLight) to colors.surface,
+                copyrightColor(theme.isLight) to colors.surface,
+            )
+            for ((text, surface) in pairs) {
+                assertTrue("$theme text contrast ${contrast(text, surface)}", contrast(text, surface) >= 4.5f)
+            }
         }
     }
-    @Test fun legacyBlueMapsToACompleteMintPaletteAndFixedDefaultsAreIndependent(){
-        assertEquals("mint",PreferenceRules.palette("blue"));assertEquals("mint",PreferenceRules.palette("mint"));assertEquals("pink",PreferenceRules.palette("pink"))
-        assertEquals(appColors(true,"mint").background,appColors(true,"blue").background)
-        val p=AppSettings();assertTrue(p.gestures && p.screenshot && p.loop && p.muted && p.mobilePreview);assertFalse(p.wifiImages)
-    }
-    @Test fun everyPaletteHasReadableSelectionAndRetainsSemanticTagColors(){
-        for(light in listOf(false,true))for(family in listOf("default","mint","pink","amber")){
-            val c=appColors(light,family)
-            for((foreground,background)in listOf(c.onPrimaryContainer to c.primaryContainer,c.onSurface to c.surfaceContainerHigh,c.primary to c.surface,c.onErrorContainer to c.errorContainer))
-                assertTrue("$family/$light contrast",contrast(foreground,background)>=4.5)
-            assertEquals(c.primary,c.secondary)
-            assertEquals(if(light)Color(0xFF7542B8)else Color(0xFFC59BFF),artistColor(light))
-            assertEquals(if(light)Color(0xFF926000)else Color(0xFFFFD166),copyrightColor(light))
-        }
+
+    @Test fun mistIsDefaultAndFixedPlaybackDefaultsAreIndependent() {
+        val settings = AppSettings()
+        assertEquals(AppTheme.MIST, settings.theme)
+        assertTrue(settings.gestures && settings.screenshot && settings.loop && settings.muted && settings.mobilePreview)
+        assertFalse(settings.wifiImages)
     }
 }

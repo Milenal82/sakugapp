@@ -18,18 +18,20 @@ class PersonalizationTest {
         assertEquals(8,GridPolicy.effective(8,600));assertEquals(3,GridPolicy.effective(3,360))
         assertEquals(2,GridPolicy.effective(5,800))
     }
-    @Test fun legacyExplicitThemeWinsAndOnlyNewInstallFollowsSystem(){
-        assertEquals("light",PreferenceRules.legacyTheme(null,true,true))
-        assertEquals("dark",PreferenceRules.legacyTheme(null,false,true))
-        assertEquals("dark",PreferenceRules.legacyTheme(null,null,true))
-        assertEquals("system",PreferenceRules.legacyTheme(null,null,false))
-        assertEquals("system",PreferenceRules.legacyTheme("system",true,true))
-        assertFalse(themeIsLight("system",true));assertTrue(themeIsLight("system",false))
-        assertFalse(themeIsLight("dark",false));assertTrue(themeIsLight("light",true))
+    @Test fun explicitThemeWinsAndLegacyLookIsMappedOnlyWhenNeeded() {
+        assertEquals(AppTheme.MIST, PreferenceRules.resolveTheme(null, null, null, true))
+        assertEquals(AppTheme.MIST, PreferenceRules.resolveTheme(null, "light", false, true))
+        assertEquals(AppTheme.FRAME, PreferenceRules.resolveTheme(null, "dark", true, false))
+        assertEquals(AppTheme.FRAME, PreferenceRules.resolveTheme(null, null, false, false))
+        assertEquals(AppTheme.MIST, PreferenceRules.resolveTheme(null, null, true, true))
+        assertEquals(AppTheme.FRAME, PreferenceRules.resolveTheme(null, "system", true, true))
+        assertEquals(AppTheme.MIST, PreferenceRules.resolveTheme(null, "system", false, false))
+        assertEquals(AppTheme.CUT, PreferenceRules.resolveTheme("cut", "dark", false, true))
     }
     @Test fun allTextTokensRetainAAContrastAgainstTheirSurfaces(){
-        for(light in listOf(false,true)){
-            val scheme=appColors(light)
+        for(theme in AppTheme.entries){
+            val light = theme.isLight
+            val scheme=appColors(theme)
             val badge=scheme.surface.copy(alpha=0.96f).compositeOver(if(light)Color.Black else Color.White)
             val red=scoreColor(light).luminance();val ground=badge.luminance()
             assertTrue((maxOf(red,ground)+0.05f)/(minOf(red,ground)+0.05f)>=4.5f)

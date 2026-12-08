@@ -195,7 +195,7 @@ class PerformanceScenarioDeviceTest {
             model=ViewModelProvider(host,object:ViewModelProvider.Factory{override fun <T:ViewModel> create(cls:Class<T>):T{@Suppress("UNCHECKED_CAST")return FeedViewModel(SavedStateHandle(),repository) as T}})["performance-feed",FeedViewModel::class.java]
         }
         assertTrue("All fixture video URLs must resolve offline before any player is created",posts.all{app.offlineUri(it)!=null})
-        app.preferences.theme("dark");app.preferences.number("fontScale",1f);app.preferences.number("cardSpacing",8f)
+        app.preferences.theme(AppTheme.FRAME);app.preferences.number("fontScale",1f);app.preferences.number("cardSpacing",8f)
         rule.scenario.onActivity{it.setContent{Sakugapp(model,app)}};node("search-home");tap("nav-posts");node("post-grid");settle()
         report["label"]=label;report["scope"]="Debug fixture host running production Sakugapp; real Android frame clock; AVD/SwiftShader, not physical-device or live-network performance"
         report["device"]=Build.MODEL;report["api"]=Build.VERSION.SDK_INT;report["pid"]=android.os.Process.myPid()

@@ -41,7 +41,7 @@ import kotlinx.coroutines.*
     LaunchedEffect(tag){if(tag.isNotBlank() && state.sample==null && !state.loading)model.select(tag,TagCategory.ARTIST)}
     LifecycleEventEffect(Lifecycle.Event.ON_STOP){model.cancel()}
     Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter){Column(Modifier.widthIn(max=760.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp).testTag("artist-stats"),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        Text(text(R.string.ui_home_artists),style=MaterialTheme.typography.titleLarge)
+        PageTitle(text(R.string.ui_home_artists))
         TagLookup(repository,TagCategory.ARTIST){tag=it;model.select(it,TagCategory.ARTIST)}
         if(tag.isNotEmpty()){
             Text(tag,style=MaterialTheme.typography.titleMedium)
@@ -68,7 +68,7 @@ import kotlinx.coroutines.*
 }
 @Composable internal fun ShowBrowserScreen(repository:DiscoveryRepository,select:(String)->Unit){
     Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter){Column(Modifier.widthIn(max=600.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp).testTag("show-browser"),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        Text(text(R.string.ui_home_shows),style=MaterialTheme.typography.titleLarge);TagLookup(repository,TagCategory.COPYRIGHT,select)
+        PageTitle(text(R.string.ui_home_shows));TagLookup(repository,TagCategory.COPYRIGHT,select)
     }}
 }
 @Composable internal fun episodeLabel(key:EpisodeKey)=when(key.kind){EpisodeKind.EPISODE->text(R.string.ui_episode_number,key.number ?: 0);EpisodeKind.OP->"OP"+(key.number?.toString() ?: "");EpisodeKind.ED->"ED"+(key.number?.toString() ?: "");EpisodeKind.MOVIE->text(R.string.ui_movie);EpisodeKind.OVA->"OVA"+(key.number?.toString() ?: "");EpisodeKind.PV->"PV / Trailer";EpisodeKind.OTHER->text(R.string.ui_uncategorized);EpisodeKind.MISSING->text(R.string.ui_missing_source)}

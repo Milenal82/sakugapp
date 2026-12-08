@@ -70,7 +70,7 @@ class PlayerStabilityDeviceTest {
         lateinit var owner1:Owner;lateinit var owner2:Owner
         var owner by mutableStateOf<LifecycleOwner?>(null);var current:Player?=null;var creations=0
         ui.runOnUiThread{owner1=Owner();owner2=Owner();owner1.registry.currentState=Lifecycle.State.RESUMED;owner2.registry.currentState=Lifecycle.State.RESUMED;owner=owner1
-            context.setContent{SakugappTheme(false){Surface(Modifier.fillMaxSize().systemBarsPadding()){
+            context.setContent{SakugappTheme(AppTheme.FRAME){Surface(Modifier.fillMaxSize().systemBarsPadding()){
                 CompositionLocalProvider(LocalLifecycleOwner provides owner!!){
                     // The actual detail screen owns the vertical scroll; expanded tools follow it.
                     Column(Modifier.verticalScroll(rememberScrollState())){
@@ -148,9 +148,9 @@ class PlayerStabilityDeviceTest {
         val previousSpacing=app.settings.value.tagVerticalSpacing
         runBlocking{app.preferences.number("tagVerticalSpacing",20f);assertEquals(20f,PreferencesStore(ui.activity).settings.first().tagVerticalSpacing,0f)}
         var gap by mutableFloatStateOf(0f);var light by mutableStateOf(false);var query=""
-        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(light){Surface(Modifier.fillMaxSize().systemBarsPadding()){
+        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(if (light) AppTheme.MIST else AppTheme.FRAME){Surface(Modifier.fillMaxSize().systemBarsPadding()){
             Column(Modifier.verticalScroll(rememberScrollState())){
-                Box(Modifier.width(156.dp)){PostCard(post,AppSettings(lightTheme=light,tagVerticalSpacing=gap),false,false,{}, {query=it}, {}, {})}
+                Box(Modifier.width(156.dp)){PostCard(post,AppSettings(theme = if (light) AppTheme.MIST else AppTheme.FRAME,tagVerticalSpacing=gap),false,false,{}, {query=it}, {}, {})}
                 FavoriteControl(post,app)
             }
         }}}}

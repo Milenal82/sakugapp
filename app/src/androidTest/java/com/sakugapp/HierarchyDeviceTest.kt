@@ -73,14 +73,14 @@ class HierarchyDeviceTest {
             assertTrue(db.library().subfoldersOnce().isEmpty());assertEquals(1,db.library().postsOnce().size)
         }finally{restore?.close();db.close();context.deleteDatabase(name)}
     }
-    @Test fun dragOrderingNestedManagementPrimaryOnlySelectorAndAccentPersistence(){
+    @Test fun dragOrderingNestedManagementPrimaryOnlySelectorAndThemePersistence(){
         lateinit var app:AppViewModel;val p=post()
         ui.runOnUiThread{app=ViewModelProvider(ui.activity)[AppViewModel::class.java]}
         val previous=app.settings.value;val roots=runBlocking{app.localLibrary.ready();val a=app.localLibrary.createFolder("Hierarchy A");val b=app.localLibrary.createFolder("Hierarchy B");app.localLibrary.membership(p,a,true);listOf(a,b)}
         ui.waitUntil(10000){app.library.value.folders.any{it.id==roots[1]}}
         var page by mutableIntStateOf(0)
         ui.runOnUiThread{ui.activity.setContent{
-            val s by app.settings.collectAsState();SakugappTheme(themeIsLight(s.themeMode,false),s.fontScale,s.accent){Surface(Modifier.fillMaxSize().systemBarsPadding()){
+            val s by app.settings.collectAsState();SakugappTheme(s.theme,s.fontScale){Surface(Modifier.fillMaxSize().systemBarsPadding()){
                 when(page){0->LibraryScreen(app){_,_->};1->SettingsScreen(s,app,{},{});else->FavoriteControl(p,app)}
             }}
         }}
@@ -117,18 +117,16 @@ class HierarchyDeviceTest {
             ui.waitUntil(10000){app.library.value.subfolders.none{it.id==a}}
             assertTrue(app.library.value.contains(p.id,roots[0]));assertTrue(app.library.value.classified(p.id,b))
             ui.runOnUiThread{page=1}
-            for((accent,mode)in listOf("mint" to "dark","pink" to "light")){
-                ui.runOnUiThread{app.theme(mode)}
-                ui.onNodeWithTag("accent-$accent").performScrollTo().performClick()
-                ui.waitUntil(10000){app.settings.value.accent==accent}
-                val persisted=runBlocking{PreferencesStore(ui.activity).settings.first()}
-                assertEquals(accent,persisted.accent);assertEquals(previous.fontScale,persisted.fontScale,0f);assertEquals(previous.tagVerticalSpacing,persisted.tagVerticalSpacing,0f)
-                UiEvidence.capture("v121-$accent-$mode.png")
+            for (theme in AppTheme.entries) {
+                ui.onNodeWithTag("theme-${theme.id}").performScrollTo().performClick()
+                ui.waitUntil(10000) { app.settings.value.theme == theme }
+                val persisted = runBlocking { PreferencesStore(ui.activity).settings.first() }
+                assertEquals(previous.copy(theme = theme), persisted)
             }
             ui.runOnUiThread{page=2};ui.onNodeWithTag("favorite-action").performClick()
             assertEquals(app.library.value.folders.size,ui.onAllNodes(hasTestTagPrefix("favorite-folder-")).fetchSemanticsNodes().size)
             ui.onNodeWithText("Daily").assertDoesNotExist();UiEvidence.capture("v121-favorites-primary.png")
-        }finally{runBlocking{roots.forEach{app.localLibrary.deleteFolder(it)};app.preferences.accent(previous.accent);app.preferences.theme(previous.themeMode)}}
+        }finally{runBlocking{roots.forEach{app.localLibrary.deleteFolder(it)};app.preferences.theme(previous.theme)}}
     }
     private fun hasTestTagPrefix(prefix:String)=SemanticsMatcher("tag starts with $prefix"){it.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.TestTag){""}.startsWith(prefix)}
 }

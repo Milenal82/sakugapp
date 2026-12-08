@@ -12,15 +12,15 @@ def summarize(name,data):
  if pathlib.PurePosixPath(name).name.startswith('lint-results-'):
   return {'report':name,'errors':sum(i.get('severity')in['Fatal','Error']for i in r.findall('issue')),'warnings':sum(i.get('severity')=='Warning'for i in r.findall('issue'))}
  return {'report':name,'counts':r.attrib,'failures':[{'test':c.get('classname','')+'.'+c.get('name',''),'message':(e.text or e.get('message',''))[:7000]}for c in r.iter('testcase')for e in list(c.findall('failure'))+list(c.findall('error'))]}
-report={'source_commit':sha,'run_url':f'https://github.com/{repo}/actions/runs/{run}','validation_result':os.environ['VALIDATION_RESULT'],'reports':[],'scope':'Native fixture UI, four palettes × light/dark × 75/100/125%, prerequisite functionality and actual standard CI. No real-account claim.'}
+report={'source_commit':sha,'run_url':f'https://github.com/{repo}/actions/runs/{run}','validation_result':os.environ['VALIDATION_RESULT'],'reports':[],'scope':'Native fixture UI, appearance and font-size coverage, prerequisite functionality and actual standard CI. No real-account claim.'}
 for p in root.rglob('*'):
  if not p.is_file() or p.stat().st_size>4*1024*1024:continue
  if p.name.startswith('TEST-')and p.suffix=='.xml':report['reports'].append(summarize(str(p.relative_to(root)),p.read_bytes()))
- if p.name.startswith('v130-')and p.suffix=='.png':shutil.copyfile(p,out/'screenshots'/(('phone-' if 'reports-28' in str(p) else 'tablet-')+p.name))
+ if p.name.startswith(('v130-', 'theme-'))and p.suffix=='.png':shutil.copyfile(p,out/'screenshots'/(('phone-' if 'reports-28' in str(p) else 'tablet-')+p.name))
  if p.name.startswith('sakugabot-')and p.suffix=='.png':shutil.copyfile(p,out/'screenshots'/(('phone-' if 'reports-28' in str(p) else 'tablet-')+p.name))
  if p.name.startswith('preview-tools-')and p.suffix=='.png':shutil.copyfile(p,out/'screenshots'/(('phone-' if 'reports-28' in str(p) else 'tablet-')+p.name))
  if p.name=='sakugabot-network.json':report.setdefault('sakugabot_network',[]).append(json.loads(p.read_text()))
- if p.name=='v130-layout-matrix.json':report.setdefault('layout_matrices',[]).append({'report':str(p.relative_to(root)),'cases':json.loads(p.read_text())})
+ if p.name in {'v130-layout-matrix.json', 'theme-layout-matrix.json'}:report.setdefault('layout_matrices',[]).append({'report':str(p.relative_to(root)),'cases':json.loads(p.read_text())})
 report['artifacts']=artifact_urls(run)
 deadline=time.monotonic()+28*60;started=time.monotonic();match=None
 while time.monotonic()<deadline:

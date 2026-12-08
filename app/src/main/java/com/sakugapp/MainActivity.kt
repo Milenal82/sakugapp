@@ -82,7 +82,7 @@ class MainActivity:AppCompatActivity(),VideoOrientationHost{
 @Composable
 internal fun Sakugapp(model:FeedViewModel=viewModel(),app:AppViewModel=viewModel()) {
     val savedSettings by app.settings.collectAsStateWithLifecycle()
-    val settings=savedSettings.copy(lightTheme=themeIsLight(savedSettings.themeMode,isSystemInDarkTheme()),columns=GridPolicy.effective(savedSettings.columns,LocalConfiguration.current.smallestScreenWidthDp))
+    val settings=savedSettings.copy(columns=GridPolicy.effective(savedSettings.columns,LocalConfiguration.current.smallestScreenWidthDp))
     val context=LocalContext.current
     val orientationHost=LocalActivity.current as? VideoOrientationHost
     val metered by remember(context){meteredNetwork(context.applicationContext)}.collectAsStateWithLifecycle(initialValue=true)
@@ -128,7 +128,7 @@ internal fun Sakugapp(model:FeedViewModel=viewModel(),app:AppViewModel=viewModel
         else data?.getStringExtra("query")?.let{search(it)}
     }
     val openSite:(String)->Unit={url->browser.launch(Intent(context,BrowserActivity::class.java).putExtra("url",url))}
-    SakugappTheme(settings.lightTheme,settings.fontScale,settings.accent){CompositionLocalProvider(LocalLanguage provides language,LocalTagActions provides app,LocalTagSearch provides runSearch,LocalArtistStats provides {artist->go("artist_stats?artist="+android.net.Uri.encode(artist))}){
+    SakugappTheme(settings.theme,settings.fontScale){CompositionLocalProvider(LocalLanguage provides language,LocalTagActions provides app,LocalTagSearch provides runSearch,LocalArtistStats provides {artist->go("artist_stats?artist="+android.net.Uri.encode(artist))}){
         if(about)AboutDialog{about=false}
         Scaffold(modifier=Modifier.semantics{testTagsAsResourceId=true},bottomBar={MainNavigationChrome(entry?.destination?.route,entry?.destination?.route!="posts" || bottomVisible,::primary)},topBar={Column(Modifier.statusBarsPadding()){
             Row(Modifier.fillMaxWidth().padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically){
@@ -362,20 +362,23 @@ internal fun PostsScreen(state:FeedState,grid:LazyGridState,settings:AppSettings
                     if(state.query.isNotBlank())ActionIcon(R.drawable.ic_back,text(R.string.ui_back_to_app),{collapseSearch();onExitResults()},Modifier.testTag("exit-search-results"))
                     if(searchExpanded){
                         OutlinedTextField(query,{query=it},modifier=Modifier.weight(1f).focusRequester(searchFocus).onFocusChanged{searchFocused=it.isFocused}.testTag("search-input"),singleLine=true,
-                            shape=RoundedCornerShape(12.dp),label={Text(text(R.string.ui_search))},keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),
+                            shape=MaterialTheme.shapes.medium,label={Text(text(R.string.ui_search))},keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),
                             keyboardActions=KeyboardActions(onSearch={submit(query.text)}),
                             trailingIcon={ActionIcon(R.drawable.ic_close,text(R.string.ui_clear_search),{query=TextFieldValue("")},Modifier.testTag("clear-search"))})
                         // Explicit search accepts the visible draft; only suggestions defer IME composition.
                         ActionIcon(R.drawable.ic_search,text(R.string.ui_search),{submit(query.text)},Modifier.testTag("submit-search"))
                         ActionIcon(R.drawable.ic_close,text(R.string.ui_close),::collapseSearch,Modifier.testTag("collapse-search"))
                     }else{
-                        Row(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(12.dp)).background(if(state.query.isNotBlank())MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
+                        val colors = MaterialTheme.colorScheme
+                        val hasQuery = state.query.isNotBlank()
+                        val searchTextColor = if (hasQuery) colors.onSecondaryContainer else colors.onSurfaceVariant
+                        Row(Modifier.weight(1f).height(48.dp).clip(MaterialTheme.shapes.medium).background(if (hasQuery) colors.secondaryContainer else colors.surface)
                             .clickable(role=Role.Button){chromeVisible=true;historyOpen=false;searchExpanded=true}
                             .testTag("search-entry").semantics(mergeDescendants=true){contentDescription=context.getString(R.string.ui_search)}
                             .padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically){
-                            Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_search),contentDescription=null,modifier=Modifier.size(20.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_search),contentDescription=null,modifier=Modifier.size(20.dp),tint=searchTextColor)
                             Spacer(Modifier.width(8.dp))
-                            Text(state.query.ifBlank{text(R.string.ui_search)},maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f),color=MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(state.query.ifBlank{text(R.string.ui_search)},maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f),color=searchTextColor)
                         }
                         if(state.query.isNotBlank()){
                             ActionIcon(R.drawable.ic_close,text(R.string.ui_clear_search),{collapseSearch();onExitResults()},Modifier.testTag("clear-search-results"))
@@ -441,8 +444,22 @@ internal fun PostsScreen(state:FeedState,grid:LazyGridState,settings:AppSettings
     var options by remember(post.id){mutableStateOf(false)}
     val interaction=remember(post.id){MutableInteractionSource()};val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(if(pressed && settings.columns<=4)0.985f else 1f,tween(Motion.press,easing=FastOutSlowInEasing),label="card-press")
-    Surface(modifier=(if(settings.columns<=4)Modifier.graphicsLayer{scaleX=pressScale;scaleY=pressScale}else Modifier).testTag("post-card-${post.id}"),shape=RoundedCornerShape(if(settings.columns>=6)6.dp else 12.dp),color=MaterialTheme.colorScheme.surface,
-        shadowElevation=if(settings.columns>=6)0.dp else 1.dp,tonalElevation=1.dp){Column{
+    val colors = MaterialTheme.colorScheme
+    val dense = settings.columns >= 6
+    val radius = when (settings.theme) {
+        AppTheme.FRAME -> 6.dp
+        AppTheme.MIST -> if (dense) 6.dp else 12.dp
+        AppTheme.CUT -> 4.dp
+    }
+    Surface(
+        modifier = (if (settings.columns <= 4) Modifier.graphicsLayer { scaleX = pressScale; scaleY = pressScale } else Modifier)
+            .testTag("post-card-${post.id}"),
+        shape = RoundedCornerShape(radius),
+        color = colors.surface,
+        border = if (settings.theme == AppTheme.CUT) BorderStroke(1.dp, colors.outlineVariant) else null,
+        shadowElevation = if (!dense && settings.theme == AppTheme.MIST) 1.dp else 0.dp,
+    ) { Column {
+
         Box(Modifier.fillMaxWidth().heightIn(min=if(settings.columns>=6)24.dp else 48.dp).aspectRatio(16f/9f).background(MaterialTheme.colorScheme.surfaceVariant)
             .testTag("post-media-${post.id}").combinedClickable(interactionSource=interaction,indication=LocalIndication.current,onClick=open,onLongClick={options=true},onLongClickLabel=text(R.string.ui_preview_options))){
             if(preview && previewUrl!=null)CompositionLocalProvider(LocalSaveableStateRegistry provides null){VideoPanel(previewUrl!!,settings,preview=true,onDurationChanged=onDuration,previewPaused=previewPaused)}
@@ -528,6 +545,7 @@ internal fun PostsScreen(state:FeedState,grid:LazyGridState,settings:AppSettings
         if(localSnapshot)Text(text(R.string.ui_library_snapshot_hint),style=MaterialTheme.typography.bodySmall)
         if(post.isVideo){if(playbackUrl!=null)VideoPanel(playbackUrl,settings,seekRequest=seek,onDurationChanged=onDuration,onNavigate=onNavigate,videoDimensions=if(post.width!=null && post.height!=null)post.width to post.height else null,downloadPost=post,maxInlineHeight=availableVideoHeight)else if(!playback.first)Box(Modifier.fillMaxWidth().aspectRatio(if((post.width ?: 0)>0 && (post.height ?: 0)>0)post.width!!.toFloat()/post.height!! else 16f/9f),contentAlignment=Alignment.Center){CircularProgressIndicator()}else Text(text(R.string.ui_media_unavailable))}
         else PostImage(post,Modifier.fillMaxWidth().height(320.dp),settings,metered,true)
+        ThemedPanel {
         Row(Modifier.fillMaxWidth().height(48.dp).testTag("detail-actions"),verticalAlignment=Alignment.CenterVertically){
             Box(Modifier.weight(1f),contentAlignment=Alignment.Center){ActionIcon(R.drawable.ic_previous,text(R.string.ui_previous_post),{onNavigate(-1)},Modifier.testTag("previous-post"),enabled=hasPrevious)}
             Box(Modifier.weight(1f),contentAlignment=Alignment.Center){ActionIcon(R.drawable.ic_next,text(R.string.ui_next_post),{onNavigate(1)},Modifier.testTag("next-post"),enabled=hasNext)}
@@ -538,9 +556,17 @@ internal fun PostsScreen(state:FeedState,grid:LazyGridState,settings:AppSettings
             },Modifier.testTag("share-post"))}
             Box(Modifier.weight(1f),contentAlignment=Alignment.Center){if(post.isVideo)VideoDownloadButton(post)else ActionIcon(R.drawable.ic_download,text(R.string.ui_download_video),{},enabled=false)}
         }
-        PostMetadata(post,settings.lightTheme,sourceName){url->linkError=runCatching{uri.openUri(url)}.isFailure}
+        }
+        ThemedPanel(Modifier.fillMaxWidth().testTag("detail-information")) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PostMetadata(post,settings.lightTheme,sourceName){url->linkError=runCatching{uri.openUri(url)}.isFailure}
+                if (post.tags.isNotEmpty()) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    DetailTags(post.tags,settings.lightTheme,search,wiki,translatedTags)
+                }
+            }
+        }
         if(linkError)Text(text(R.string.ui_no_browser_available))
-        DetailTags(post.tags,settings.lightTheme,search,wiki,translatedTags)
         CommentsPanel(post,app,login){time->seek=time to ((seek?.second ?: 0)+1)}
     }}
 }
@@ -558,7 +584,7 @@ internal fun PostsScreen(state:FeedState,grid:LazyGridState,settings:AppSettings
         post.status?.let{add(text(R.string.ui_status) to it)}
     }
     FlowRow(Modifier.fillMaxWidth().testTag("post-metadata"),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-        Text("${text(R.string.ui_post_id)} #${post.id}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.primary,modifier=Modifier.testTag("detail-post-id").clickable{open(post.pageUrl)})
+        Text("${text(R.string.ui_post_id)} #${post.id}",style=MaterialTheme.typography.bodySmall,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary,modifier=Modifier.testTag("detail-post-id").clickable{open(post.pageUrl)})
         post.source?.takeIf{it.isNotBlank()}?.let{source->
             val url=PostParser.safeUrl(source)
             Text("${text(R.string.ui_source)}: ${translatedSource?.let{"$it\n"} ?: ""}$source",style=MaterialTheme.typography.bodySmall,

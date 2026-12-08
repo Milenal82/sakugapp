@@ -86,8 +86,8 @@ fun CommentsPanel(post:Post,model:AppViewModel,onLogin:()->Unit,seek:(Long)->Uni
     var deleting by remember(post.id){mutableStateOf<Comment?>(null)}
     Column(Modifier.fillMaxWidth()){
         Surface(onClick={expanded=!expanded;if(expanded)thread.expand()},color=MaterialTheme.colorScheme.surfaceContainer,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth().testTag("comments-toggle")){
-            Row(Modifier.padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
-                Text(text(R.string.ui_comments_section),style=MaterialTheme.typography.titleSmall,modifier=Modifier.weight(1f))
+            Row(Modifier.heightIn(min = 48.dp).padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
+                PanelHeading(text(R.string.ui_comments_section), Modifier.weight(1f), icon = R.drawable.ic_chat)
                 Icon(painterResource(if(expanded)R.drawable.ic_up else R.drawable.ic_down),contentDescription=null,modifier=Modifier.size(20.dp))
             }
         }
@@ -102,13 +102,13 @@ fun CommentsPanel(post:Post,model:AppViewModel,onLogin:()->Unit,seek:(Long)->Uni
             }
             if(thread.loading || thread.sending)LinearProgressIndicator(Modifier.fillMaxWidth())
             if(thread.loaded && thread.comments.isEmpty() && !thread.loading && thread.error==null)Text(text(R.string.ui_no_comments_on_this_post))
-            thread.comments.forEach{comment->Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=MaterialTheme.shapes.medium){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+            thread.comments.forEach{comment->ThemedPanel(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 Text("${comment.author ?: text(R.string.ui_unknown)} · ${comment.createdAt.orEmpty()}",style=MaterialTheme.typography.labelMedium)
                 Text(comment.body)
                 FlowRow{CommunityParser.timecodes(comment.body).forEach{(label,ms)->TextButton(onClick={seek(ms)}){Text(label)}}}
                 if(account!=null && comment.authorId==account?.id)Row{
                     TextButton(enabled=!thread.sending,onClick={thread.edit(comment)}){Text(text(R.string.ui_edit))}
-                    TextButton(enabled=!thread.sending && !thread.loading,onClick={deleting=comment}){Text(text(R.string.ui_delete))}
+                    TextButton(colors=ButtonDefaults.textButtonColors(contentColor=MaterialTheme.colorScheme.error),enabled=!thread.sending && !thread.loading,onClick={deleting=comment}){Text(text(R.string.ui_delete))}
                 }
             }}}
             thread.error?.let{Text(translateMessage(it),color=MaterialTheme.colorScheme.error);TextButton(enabled=!thread.loading,onClick=thread::retry){Text(text(R.string.ui_retry_comments))}}
@@ -116,5 +116,5 @@ fun CommentsPanel(post:Post,model:AppViewModel,onLogin:()->Unit,seek:(Long)->Uni
             thread.notice?.let{Text(text(it),style=MaterialTheme.typography.bodySmall)}
         }}
     }
-    deleting?.let{target->AlertDialog(onDismissRequest={deleting=null},title={Text(text(R.string.ui_delete_this_comment))},text={Text(target.body.take(300))},confirmButton={TextButton(onClick={deleting=null;thread.delete(target)}){Text(text(R.string.ui_delete))}},dismissButton={TextButton(onClick={deleting=null}){Text(text(R.string.ui_cancel))}})}
+    deleting?.let{target->AlertDialog(onDismissRequest={deleting=null},title={Text(text(R.string.ui_delete_this_comment))},text={Text(target.body.take(300))},confirmButton={TextButton(colors=ButtonDefaults.textButtonColors(contentColor=MaterialTheme.colorScheme.error),onClick={deleting=null;thread.delete(target)}){Text(text(R.string.ui_delete))}},dismissButton={TextButton(onClick={deleting=null}){Text(text(R.string.ui_cancel))}})}
 }

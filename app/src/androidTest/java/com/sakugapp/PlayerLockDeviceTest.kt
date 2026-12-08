@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.sakugapp
 
+import com.sakugapp.data.AppTheme
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -26,7 +27,7 @@ class PlayerLockDeviceTest {
         var player:Player?=null;var made=0
         fun checkPlayer(test:(Player)->Boolean):Boolean{var yes=false;ui.runOnUiThread{player?.let{yes=test(it)}};return yes}
         try{
-            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false){Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())){VideoPanel(file.toURI().toString(),onPlayerReady={player=it;made++})}}}}
+            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME){Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())){VideoPanel(file.toURI().toString(),onPlayerReady={player=it;made++})}}}}
             ui.waitUntil(20000){checkPlayer{it.playbackState==Player.STATE_READY}}
             ui.onNodeWithTag("video-gestures").performTouchInput{click()}
             ui.waitUntil(5000){var shown=false;ui.runOnUiThread{shown=hosts().single().playerView.isControllerFullyVisible};shown}
@@ -54,7 +55,7 @@ class PlayerLockDeviceTest {
     }
     @Test fun oneRowToolbarFitsNarrowAndTabletWidthsWithNoFrameDescriptions(){
         var width by mutableStateOf(296.dp)
-        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false,1.25f){Box(Modifier.width(width)){FrameControlBar(null,0,0,true,{},actions={repeat(3){androidx.compose.material3.IconButton(onClick={},modifier=Modifier.size(36.dp)){}}})}}}}
+        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME,1.25f){Box(Modifier.width(width)){FrameControlBar(null,0,0,true,{},actions={repeat(3){androidx.compose.material3.IconButton(onClick={},modifier=Modifier.size(36.dp)){}}})}}}}
         for(w in listOf(296.dp,360.dp,600.dp,840.dp)){
             ui.runOnUiThread{width=w};ui.waitForIdle()
             val nodes=listOf(-3,-2,-1,1,2,3).map{ui.onNodeWithTag("step-$it").fetchSemanticsNode()}

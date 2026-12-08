@@ -46,7 +46,7 @@ class SixColumnDeviceTest {
         assertTrue("At least 30 real public posts are required; no generated IDs or placeholder rows",posts.size>=30)
         assertTrue("Actual thumbnail URLs are required",posts.any{it.previewUrl!=null})
         lateinit var app:AppViewModel;ui.runOnUiThread{app=ViewModelProvider(ui.activity)[AppViewModel::class.java]}
-        runBlocking{app.localLibrary.ready();posts.forEach{app.localLibrary.membership(it,1,true)};app.preferences.columns(6);app.preferences.librarySort(2);app.preferences.theme("dark")}
+        runBlocking{app.localLibrary.ready();posts.forEach{app.localLibrary.membership(it,1,true)};app.preferences.columns(6);app.preferences.librarySort(2);app.preferences.theme(AppTheme.FRAME)}
         try{
             ui.waitUntil(10000){app.settings.value.columns==6 && app.settings.value.librarySort==2}
             openLegacyDestination(ui,"Favorites")
@@ -75,6 +75,6 @@ class SixColumnDeviceTest {
             ui.activityRule.scenario.recreate();ui.waitUntil(15000){app.settings.value.columns==6}
             ui.onNodeWithTag(anchor).assertIsDisplayed()
             assertTrue("Grid exposure is not a detail visit",app.viewedPosts.value.isEmpty())
-        }finally{runBlocking{app.preferences.columns(2);app.preferences.librarySort(0);app.preferences.theme("system");posts.forEach{app.localLibrary.membership(it,1,false)}}}
+        }finally{runBlocking{app.preferences.columns(2);app.preferences.librarySort(0);app.preferences.theme(AppTheme.MIST);posts.forEach{app.localLibrary.membership(it,1,false)}}}
     }
 }

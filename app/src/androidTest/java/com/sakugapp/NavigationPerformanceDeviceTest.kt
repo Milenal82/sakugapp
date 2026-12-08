@@ -109,7 +109,7 @@ class NavigationPerformanceDeviceTest {
         val context=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context
         val file=File(ui.activity.cacheDir,"pause-preview.mp4").apply{writeBytes(context.assets.open("clip-gop.mp4").use{it.readBytes()})}
         var paused by mutableStateOf(false);var player:androidx.media3.common.Player?=null
-        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false){VideoPanel(file.toURI().toString(),preview=true,previewPaused=paused,onPlayerReady={player=it})}}}
+        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME){VideoPanel(file.toURI().toString(),preview=true,previewPaused=paused,onPlayerReady={player=it})}}}
         try{
             ui.waitUntil(20000){var playing=false;ui.runOnUiThread{playing=player?.isPlaying==true};playing};val original=player
             ui.runOnUiThread{paused=true};ui.waitUntil(10000){var stopped=false;ui.runOnUiThread{stopped=player?.playWhenReady==false};stopped}

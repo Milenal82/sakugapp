@@ -15,10 +15,17 @@ import com.sakugapp.data.*
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun DetailTags(tags:List<Tag>,light:Boolean,search:(String)->Unit,wiki:(String)->Unit,translations:Map<String,String> = emptyMap()) {
-    FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    val theme = LocalAppTheme.current
+    val colors = MaterialTheme.colorScheme
+    FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
         for(tag in tags) {
             val color=when(tag.category){TagCategory.COPYRIGHT->copyrightColor(light);TagCategory.ARTIST->artistColor(light);else->MaterialTheme.colorScheme.onSurfaceVariant}
-            Surface(shape=MaterialTheme.shapes.small,border=BorderStroke(1.dp,color.copy(alpha=0.65f)),modifier=Modifier.testTag("detail-tag-${tag.name}")) {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = if (theme == AppTheme.CUT) colors.surface else colors.surfaceContainerHigh,
+                border = if (theme == AppTheme.CUT) BorderStroke(1.dp, colors.outlineVariant) else null,
+                modifier = Modifier.testTag("detail-tag-${tag.name}"),
+            ) {
                 Row {
                     if(tag.category==TagCategory.ARTIST) {
                         val description=text(R.string.ui_artist_wiki)+tag.name

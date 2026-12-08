@@ -87,8 +87,8 @@ class AppearanceDeviceTest {
         var search by mutableStateOf(false)
         val file=File(context.cacheDir,"appearance-pattern.mp4")
         InstrumentationRegistry.getInstrumentation().context.assets.open("frame-index-vfr.mp4").use{input->file.outputStream().use{input.copyTo(it)}}
-        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(light=scale<1f,fontScale=scale){
-            val settings=AppSettings(lightTheme=scale<1f,fontScale=scale,tagVerticalSpacing=gap,autoPreview=false)
+        ui.runOnUiThread{ui.activity.setContent{SakugappTheme(if (scale < 1f) AppTheme.MIST else AppTheme.FRAME, fontScale = scale){
+            val settings=AppSettings(theme = if (scale < 1f) AppTheme.MIST else AppTheme.FRAME,fontScale=scale,tagVerticalSpacing=gap,autoPreview=false)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("appearance-content")){
                 Box(Modifier.width(156.dp)){PostCard(post,settings,false,false,{}, {}, {}, {})}
                 SearchToolTile(R.drawable.ic_tune,text(R.string.ui_search_tools),{},Modifier.testTag("appearance-tool"))

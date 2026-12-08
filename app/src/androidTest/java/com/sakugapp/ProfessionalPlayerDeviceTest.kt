@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.sakugapp
 
+import com.sakugapp.data.AppTheme
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.compose.setContent
@@ -39,7 +40,7 @@ class ProfessionalPlayerDeviceTest {
             return null
         }
         try{
-            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false){Column(Modifier.systemBarsPadding().verticalScroll(rememberScrollState())){VideoPanel(file.toURI().toString(),AppSettings(),onPlayerReady={
+            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME){Column(Modifier.systemBarsPadding().verticalScroll(rememberScrollState())){VideoPanel(file.toURI().toString(),AppSettings(),onPlayerReady={
                 player=it;it.addListener(object:Player.Listener{
                     override fun onPositionDiscontinuity(old:Player.PositionInfo,new:Player.PositionInfo,reason:Int){if(reason==Player.DISCONTINUITY_REASON_SEEK)seeks.incrementAndGet()}
                 })

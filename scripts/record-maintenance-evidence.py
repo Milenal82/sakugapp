@@ -30,6 +30,7 @@ CAPTURES += ["player-lock-inline.png","detail-portrait.png","detail-landscape.pn
 COUNT_KEYS = ['tests', 'failures', 'errors', 'skipped']
 CAPTURES += ['v121-folder-order.png','v121-subfolders.png','v121-blue-dark.png','v121-pink-light.png','v121-favorites-primary.png']
 CAPTURES += [f'v122-settings-{palette}-{mode}.png' for palette in ['pink','mint'] for mode in ['light','dark']] + ['v122-main-menu.png','v122-folder-menu.png']
+CAPTURES += [f'theme-settings-{theme}.png' for theme in ['frame', 'mist', 'cut']]
 MAIN_ARTIFACTS = {'check-reports', 'device-test-reports', 'search-back-gesture-reports',
                   'six-column-phone-reports', 'six-column-landscape-reports'}
 

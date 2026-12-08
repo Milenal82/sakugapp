@@ -12,7 +12,6 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -22,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.*
@@ -256,10 +256,22 @@ fun VideoPanel(url:String,settings:AppSettings=AppSettings(),preview:Boolean=fal
     }
     val feedback:@Composable ()->Unit={
         error?.let{message->
-            Surface(shape=RoundedCornerShape(12.dp),color=MaterialTheme.colorScheme.surface){Column(Modifier.padding(8.dp)){
+            Surface(shape=MaterialTheme.shapes.medium,color=MaterialTheme.colorScheme.surface){Column(Modifier.padding(8.dp)){
                 Text(translateMessage(message),color=MaterialTheme.colorScheme.error)
                 TextButton(contentPadding=textButtonPadding(),onClick={error=null;player.seekTo(position);player.prepare();player.play()}){Text(text(R.string.ui_retry))}
             }}
+        }
+    }
+    val progressColor = when (LocalAppTheme.current) {
+        AppTheme.FRAME -> MaterialTheme.colorScheme.primary
+        AppTheme.MIST -> Color(0xFFD9E6DE)
+        AppTheme.CUT -> Color(0xFFADC3FF)
+    }.toArgb()
+    LaunchedEffect(view, progressColor) {
+        val progress = view?.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_progress)
+        (progress as? androidx.media3.ui.DefaultTimeBar)?.apply {
+            setPlayedColor(progressColor)
+            setScrubberColor(progressColor)
         }
     }
     val videoSurface:@Composable (Modifier)->Unit={videoModifier->
@@ -328,14 +340,16 @@ AndroidView(factory={VideoGestureHost(it)},modifier=videoModifier.clipToBounds()
 
 }
 
-@Composable private fun ControlGroup(title:String,tag:String,value:String?=null,content:@Composable ColumnScope.()->Unit){
-    Surface(modifier=Modifier.fillMaxWidth().testTag(tag),shape=RoundedCornerShape(12.dp),color=MaterialTheme.colorScheme.surfaceContainerHigh){
-        Column(Modifier.padding(horizontal=textInset(8.dp),vertical=textInset(4.dp)),verticalArrangement=Arrangement.spacedBy(2.dp)){
-            Row(verticalAlignment=Alignment.CenterVertically){
-                Text(title,style=MaterialTheme.typography.titleSmall,modifier=Modifier.weight(1f))
-                value?.let{Text(it,style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.primary)}
-            }
-            HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+@Composable private fun ControlGroup(title: String, tag: String, value: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val background = if (LocalAppTheme.current == AppTheme.FRAME) colors.surfaceContainerHigh else colors.surface
+    ThemedPanel(Modifier.fillMaxWidth().testTag(tag), color = background) {
+        Column(
+            Modifier.padding(horizontal = textInset(8.dp), vertical = textInset(4.dp)),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            PanelHeading(title, Modifier.fillMaxWidth(), value = value)
+            HorizontalDivider(color = colors.outlineVariant)
             content()
         }
     }

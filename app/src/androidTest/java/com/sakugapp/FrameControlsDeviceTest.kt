@@ -35,7 +35,7 @@ class FrameControlsDeviceTest {
         val file=fixture();var player:Player?=null;var instances=0
         fun matches(check:(Player)->Boolean):Boolean{var answer=false;ui.runOnUiThread{player?.let{answer=check(it)}};return answer}
         try{
-            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(false){Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())){
+            ui.runOnUiThread{ui.activity.setContent{SakugappTheme(AppTheme.FRAME){Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())){
                 VideoPanel(file.toURI().toString(),onPlayerReady={player=it;instances++})
             }}}}
             ui.waitUntil(20000){matches{it.playbackState==Player.STATE_READY}}
@@ -110,7 +110,7 @@ class FrameControlsDeviceTest {
         val original=PostParser.posts(InstrumentationRegistry.getInstrumentation().context.assets.open("library-real-posts.json").bufferedReader().use{it.readText()}).first()
         try{
             for(light in listOf(false,true)){
-                ui.runOnUiThread{player=null;ui.activity.setContent{SakugappTheme(light,if(light)1.25f else .75f){key(light){Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())){VideoPanel(file.toURI().toString(),downloadPost=original.copy(id=selectedPost),onPlayerReady={player=it;instances++})}}}}}
+                ui.runOnUiThread{player=null;ui.activity.setContent{SakugappTheme(if (light) AppTheme.MIST else AppTheme.FRAME,if(light)1.25f else .75f){key(light){Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())){VideoPanel(file.toURI().toString(),downloadPost=original.copy(id=selectedPost),onPlayerReady={player=it;instances++})}}}}}
                 ui.waitUntil(20000){var ready=false;ui.runOnUiThread{ready=player?.playbackState==Player.STATE_READY};ready}
                 val identity=player
                 ui.onNodeWithTag("step-1").performScrollTo().performClick()

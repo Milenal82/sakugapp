@@ -289,10 +289,6 @@
     <string name="ui_wrap_tags">Retour à la ligne des étiquettes</string>
     <string name="ui_play_preview">Lire l’aperçu</string>
     <string name="ui_stop_preview">Arrêter l’aperçu</string>
-    <string name="ui_theme_mode">Thème</string>
-    <string name="ui_theme_system">Suivre le thème du système</string>
-    <string name="ui_theme_dark">Sombre</string>
-    <string name="ui_theme_light">Clair</string>
     <string name="ui_card_spacing">Espacement : %1$s dp</string>
     <string name="ui_duration_unknown">Durée encore inconnue</string>
     <string name="ui_preview_options">Options d’aperçu</string>
@@ -432,7 +428,6 @@
     <string name="ui_tag_vertical_spacing">Espacement vertical des tags : %1$d dp</string>
     <string name="ui_feed_window_hint">Garde en mémoire les %1$d dernières publications chargées.</string>
     <string name="ui_accent_color">Couleur principale</string>
-    <string name="ui_accent_default">Par défaut</string>
     <string name="ui_accent_blue">Bleu (cyan)</string>
     <string name="ui_accent_pink">Rose</string>
     <string name="ui_order_folders">Réorganiser les dossiers</string>
@@ -446,9 +441,11 @@
     <string name="ui_delete_subfolder_warning">Seul le classement est supprimé. Les publications restent dans le dossier parent.</string>
     <string name="ui_backup_subfolder_counts">Sous-dossiers : %1$d · Classements : %2$d</string>
     <string name="ui_appearance_display">Apparence et affichage</string>
-    <string name="ui_color_theme">Thème de couleurs</string>
-    <string name="ui_theme_sakura">Rose sakura</string>
-    <string name="ui_theme_mint">Menthe</string>
+    <string name="ui_color_theme">Thème</string>
+    <string name="ui_theme_frame">FRAME · Noir et jaune</string>
+    <string name="ui_theme_mist">MIST · Blanc brume</string>
+    <string name="ui_theme_cut">CUT · Bauhaus</string>
+    <string name="ui_recent_searches">Recherches récentes</string>
     <string name="ui_video_playback">Vidéo et lecture</string>
     <string name="ui_data_management">Gestion des données</string>
     <string name="ui_single_directory">Dossier des vidéos individuelles</string>

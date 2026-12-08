@@ -28,7 +28,11 @@ import com.sakugapp.R
     AlertDialog(onDismissRequest=close,title={Text(text(R.string.ui_order_folders))},text={
         LazyColumn(state=list,modifier=Modifier.fillMaxWidth().heightIn(max=380.dp).testTag("folder-order-list"),verticalArrangement=Arrangement.spacedBy(4.dp)){
             items(order,key={it}){id->
-                Surface(shape=MaterialTheme.shapes.small,color=if(dragging==id)MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                val colors = MaterialTheme.colorScheme
+                val active = dragging == id
+                val content = if (active) colors.onPrimaryContainer else colors.onSurface
+                Surface(shape=MaterialTheme.shapes.small,color=if(active)colors.primaryContainer else colors.surfaceContainerHigh,
+                    contentColor = content,
                     modifier=Modifier.fillMaxWidth().zIndex(if(dragging==id)1f else 0f).graphicsLayer{
                         translationY=if(dragging==id)start+delta-(list.layoutInfo.visibleItemsInfo.firstOrNull{it.key==id}?.offset ?: 0)else 0f
                     }.testTag("order-row-$id").semantics{
@@ -49,8 +53,8 @@ import com.sakugapp.R
                         }.padding(12.dp))
                         Text(names[id].orEmpty(),Modifier.weight(1f).padding(vertical=8.dp),style=MaterialTheme.typography.bodyLarge)
                         Row{
-                            ActionIcon(R.drawable.ic_up,up,{move(id,order.indexOf(id)-1);finish()},enabled=order.firstOrNull()!=id)
-                            ActionIcon(R.drawable.ic_down,down,{move(id,order.indexOf(id)+1);finish()},enabled=order.lastOrNull()!=id)
+                            ActionIcon(R.drawable.ic_up,up,{move(id,order.indexOf(id)-1);finish()},enabled=order.firstOrNull()!=id,tint=content)
+                            ActionIcon(R.drawable.ic_down,down,{move(id,order.indexOf(id)+1);finish()},enabled=order.lastOrNull()!=id,tint=content)
                         }
                     }
                 }

@@ -36,7 +36,7 @@ import kotlinx.coroutines.*
     BackHandler(s.started){model.home()}
     LifecycleEventEffect(Lifecycle.Event.ON_STOP){model.stopLoading()}
     Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter){Column(Modifier.widthIn(max=700.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp).testTag("quiz-page"),verticalArrangement=Arrangement.spacedBy(8.dp)){
-        Text(text(R.string.ui_quiz_title),style=MaterialTheme.typography.titleLarge)
+        PageTitle(text(R.string.ui_quiz_title))
         if(!s.started){
             Text(text(R.string.ui_quiz_intro),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             Text(text(R.string.ui_question_count),style=MaterialTheme.typography.titleSmall)
